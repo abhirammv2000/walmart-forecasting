@@ -1,4 +1,6 @@
-# Pinned for reproducibility.
+# Pinned for reproducibility. Target runtime is Python 3.12 (see pyproject.toml);
+# scipy 1.18 below requires >=3.12, so the whole stack does too. The Docker image
+# and CI both build on python:3.12.
 #
 # These are exact pins, not floors. Results are sensitive to the LightGBM
 # version (tree-building details change between minor releases), and an
@@ -7,10 +9,7 @@
 # re-baseline when you do.
 lightgbm==4.7.0
 # XGBoost powers the multi-quantile backend (reg:quantileerror with a list of
-# alphas -> all 9 quantiles from ONE fit). Multi-quantile exists since 2.1.
-# Pinned to 3.2.0 deliberately: 3.3.0 requires Python >=3.12, but our VM image
-# (Ubuntu 22.04) ships Python 3.10. Pin to a version valid in EVERY target
-# environment, not just the dev laptop.
+# alphas -> all 9 quantiles from ONE fit). 3.2.0 is the pinned, tested version.
 xgboost==3.2.0
 pandas==2.3.3
 numpy==2.2.6
@@ -21,6 +20,11 @@ psutil==7.0.0
 # Viz-only and off the training/serving path (figures are pre-rendered into
 # docs/img), so this is a floor rather than an exact pin.
 matplotlib>=3.8
+
+# Experiment tracking and model registry. MLflow 3 requires a database tracking
+# backend (the old ./mlruns file store is maintenance-only), so runs default to a
+# local sqlite db and switch to a hosted server via MLFLOW_TRACKING_URI.
+mlflow==3.15.1
 
 # Testing
 pytest==8.4.2

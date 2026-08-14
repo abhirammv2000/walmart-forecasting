@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is gitignored.
+
+region      = "us-east-1"
+project     = "walmart-forecasting"
+environment = "dev"
+
+# Email to receive pipeline-failure alerts (leave empty to skip the subscription).
+alert_email = ""
+
+# Managed Airflow. Leave create_mwaa = false to apply only the core
+# storage/registry/IAM stack. To stand up Airflow, set it true and supply an
+# existing VPC's private subnets and a security group.
+create_mwaa             = false
+mwaa_private_subnet_ids = [] # ["subnet-aaa", "subnet-bbb"]
+mwaa_security_group_ids = [] # ["sg-xxxx"]

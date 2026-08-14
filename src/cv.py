@@ -31,7 +31,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from . import config, data, dataset, features, validate
+from . import config, data, dataset, features, tracking, validate
 from .wrmsse import WRMSSEEvaluator
 
 # last_train_day for each fold; forecast window is the following 28 days.
@@ -129,17 +129,25 @@ def run_experiment(name: str, desc: str, params: dict, train_start_day: int,
     t0 = time.time()
     results, iters = {}, {}
     folds = {**DEV_FOLDS, **(FINAL_FOLD if run_final else {})}
-    for fold, ltd in folds.items():
-        ft0 = time.time()
-        wrmsse, levels, best_it = run_fold(feats, ltd, train_start_day, params,
-                                           n_estimators, eval_wide, decode,
-                                           calendar, prices, fold=fold)
-        results[fold] = wrmsse
-        iters[fold] = best_it
-        print(f"  [{fold}] WRMSSE={wrmsse:.4f}  best_it={best_it}  "
-              f"({time.time() - ft0:.0f}s)")
+    run_params = {"train_start_day": train_start_day, "n_estimators": n_estimators,
+                  **{f"lgb_{k}": v for k, v in params.items()}}
+    with tracking.start_run(name, params=run_params, tags={"desc": desc}):
+        for fold, ltd in folds.items():
+            ft0 = time.time()
+            wrmsse, levels, best_it = run_fold(feats, ltd, train_start_day, params,
+                                               n_estimators, eval_wide, decode,
+                                               calendar, prices, fold=fold)
+            results[fold] = wrmsse
+            iters[fold] = best_it
+            tracking.log_metrics({f"wrmsse_{fold}": wrmsse})
+            print(f"  [{fold}] WRMSSE={wrmsse:.4f}  best_it={best_it}  "
+                  f"({time.time() - ft0:.0f}s)")
 
-    cv_mean = float(np.mean([results[f] for f in DEV_FOLDS]))
+        cv_mean = float(np.mean([results[f] for f in DEV_FOLDS]))
+        final_metrics = {"cv_mean": cv_mean}
+        if "final" in results:
+            final_metrics["final_test"] = results["final"]
+        tracking.log_metrics(final_metrics)
     row = {
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "name": name,

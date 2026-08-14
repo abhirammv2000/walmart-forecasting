@@ -1,0 +1,72 @@
+# Minimal local Airflow to run the forecasting DAG against the local stage image.
+# This is a development harness, not the production topology (that is MWAA, see
+# infra/terraform/mwaa.tf). It uses LocalExecutor with a Postgres metadata DB and
+# mounts the Docker socket so DockerOperator can launch the walmart-forecasting
+# image, one container per stage.
+#
+# First build the stage image from the repo root:
+#     docker build -t walmart-forecasting:local .
+# Then from this directory:
+#     docker compose up airflow-init      # one-time: DB migrate + admin user
+#     docker compose up                   # start the scheduler + webserver (:8080)
+#
+# The DAG is paused by default; unpause "walmart_forecasting_batch" in the UI.
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.10.3-python3.12
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    # DockerOperator needs the docker python client in the Airflow image.
+    _PIP_ADDITIONAL_REQUIREMENTS: apache-airflow-providers-docker
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    # The DAG bind-mounts these into each stage container; keep the paths aligned
+    # with MOUNTS in dags/forecasting_pipeline.py.
+    - ../data:/opt/airflow/project/data
+    - ../outputs:/opt/airflow/project/outputs
+    # Let DockerOperator talk to the host Docker daemon.
+    - /var/run/docker.sock:/var/run/docker.sock
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - airflow db migrate && airflow users create --username admin --password admin
+        --firstname admin --lastname admin --role Admin --email admin@example.com
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    restart: always
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    restart: always
+
+volumes:
+  postgres-db:

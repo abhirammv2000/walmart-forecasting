@@ -1,6 +1,6 @@
 # Common entry points. Run `make help` for the list.
 # Everything uses PYTHONPATH=. so the top-level `src` package imports cleanly.
-.PHONY: help install test lint figures validate pipeline clean
+.PHONY: help install test lint figures validate pipeline docker clean
 
 export PYTHONPATH := .
 
@@ -25,6 +25,9 @@ validate:            ## Run the input data contracts (pipeline gate)
 
 pipeline:            ## Print the batch-pipeline plan (add ARGS="--run" to execute)
 	python -m src.pipeline --mode validation $(ARGS)
+
+docker:              ## Build the one-image-per-stage container
+	docker build -t walmart-forecasting:local .
 
 clean:               ## Remove caches and generated artifacts (keeps committed results)
 	rm -rf outputs/cache/* outputs/*.log **/__pycache__ .pytest_cache

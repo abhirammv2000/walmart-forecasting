@@ -73,6 +73,8 @@ def default_stages(mode: str, train_start_day: int, quantiles_glob: str) -> list
               "Train the global LightGBM point forecast and write predictions."),
         Stage("inventory", ["src.run_inventory", "--quantiles", quantiles_glob],
               "Turn the quantile forecast into newsvendor stocking decisions."),
+        Stage("drift", ["src.run_drift", "--mode", mode],
+              "Monitor demand drift (PSI) after the run."),
     ]
 
 

@@ -1,126 +1,189 @@
-# 13 - Batch Pipeline and Deployment
+# 13 - Batch Pipeline, MLOps Stack, and Deployment
 
 > A model that runs from a laptop notebook is a result. A model a business
-> depends on is a scheduled job that validates its own inputs, fails loudly on
-> the right line, and leaves a record of every run. This is the layer that turns
-> the forecasting and inventory code into something you can put on a cron.
+> depends on is a scheduled job that validates its own inputs, versions every
+> model it trains, fails loudly on the right line, and leaves a record of every
+> run. This is the layer that turns the forecasting and inventory code into a
+> production batch pipeline.
+
+The stack here follows what 2026 ML and data-science job descriptions actually
+ask for: containerized stages, an orchestrator, an experiment-tracking and
+model-registry service, infrastructure as code, CI, and drift monitoring. Each
+piece below names the tool and shows where it lives in the repo.
 
 ## The pipeline
 
-The system is a linear batch job. One run takes raw data to costed stocking
-decisions in a fixed sequence:
+The system is a linear batch job that takes raw data to costed stocking
+decisions:
 
 ```
-validate  ->  baseline (point forecast)  ->  inventory (newsvendor decisions)
+validate -> features -> train_point -> train_quantile -> inventory -> drift
 ```
 
-The uncertainty (quantile) and retail-depth stages plug into the same runner;
-the three above are the default path from input to decision.
+Two layers run this same graph:
 
-The runner is [`src/pipeline.py`](../src/pipeline.py). It executes each stage as
-its own subprocess (`python -m src.<stage>`), logs a structured status line per
-stage, stops on the first failure, and writes a run manifest.
+- **Portable runner** ([`src/pipeline.py`](../src/pipeline.py)) for local and
+  container runs. It executes each stage as its own subprocess, logs a structured
+  status line, stops on the first failure, and writes a run manifest.
+- **Airflow DAG** ([`airflow/dags/forecasting_pipeline.py`](../airflow/dags/forecasting_pipeline.py))
+  for scheduled cloud runs. Same stages, same order, wrapped with a schedule,
+  retries, and per-task logging.
+
+Both exist on purpose: the runner keeps the pipeline runnable and testable with
+no orchestrator installed, and the DAG is the production entry point. Because the
+DAG only calls the stages, the two never disagree about what the pipeline does.
 
 ```bash
 python -m src.pipeline --mode validation                  # print the plan
-python -m src.pipeline --mode validation --run            # execute
+python -m src.pipeline --mode validation --run            # execute locally
 python -m src.pipeline --run --stages validate,inventory  # a subset
 python -m src.pipeline --run --from baseline              # resume onward
 ```
 
-### Why subprocess-per-stage, not one process
+## The MLOps stack (what maps to what)
 
-Two properties fall out of running each stage as a separate process, and both
-matter in production:
+| Concern | Tool | In this repo |
+|---|---|---|
+| Packaging | **Docker** (one image, stage chosen by command) | [`Dockerfile`](../Dockerfile), [`.dockerignore`](../.dockerignore) |
+| Orchestration | **Apache Airflow** (managed: **MWAA**) | [`airflow/dags/`](../airflow/dags/), [`airflow/docker-compose.yaml`](../airflow/docker-compose.yaml) |
+| Experiment tracking + model registry | **MLflow** | [`src/tracking.py`](../src/tracking.py), wired into [`src/cv.py`](../src/cv.py) |
+| Input validation | data contracts | [`src/validate.py`](../src/validate.py), [`src/run_validate.py`](../src/run_validate.py) |
+| Drift monitoring | **PSI** (Evidently / SageMaker Model Monitor compatible) | [`src/drift.py`](../src/drift.py), [`src/run_drift.py`](../src/run_drift.py) |
+| Infrastructure as code | **Terraform** (AWS) | [`infra/terraform/`](../infra/terraform/) |
+| CI | **GitHub Actions** | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
 
-- **Memory isolation.** The training stage needs tens of GB. A single long-lived
-  process would hold that for the whole run; a subprocess releases it at stage
-  exit, so the light stages before and after run in a small footprint.
-- **Faithful to the cloud.** On a managed batch service each stage is a separate
-  container invocation. The local runner models the real execution graph rather
-  than a convenient in-process shortcut, so what runs on a laptop and what runs
-  in the cloud are the same shape.
+### Containerization
 
-### The input-validation gate
+One image runs every stage; the stage is chosen by the command
+(`python -m src.<stage>`), which is how a batch scheduler launches work. A
+code-only change does not reinstall the scientific stack (dependencies are a
+separate, earlier layer), the image runs as a non-root user, and data and outputs
+are mounted or read from S3 at run time rather than baked in. The image targets
+Python 3.12, the floor the pinned dependencies require.
 
-The first stage is [`src/run_validate.py`](../src/run_validate.py), which runs the
-data contracts in [`src/validate.py`](../src/validate.py): schema, contiguous day
-coverage, the expected store set, no nulls, positive prices, and (before any
-model touches it) the training slice is non-empty. A bad input stops the run here
-with a message that names the problem, instead of failing deep inside pandas or
-LightGBM with something an on-call engineer cannot act on. That empty-training-
-slice check exists because it was a real failure during end-to-end testing:
-LightGBM reported it only as "Input data must be 2 dimensional and non empty".
+### Orchestration: Airflow, and the honest trade-off
 
-### The run manifest
+Airflow is the orchestrator named most often in 2026 job descriptions, which is
+why the production entry point is a DAG deployable to **MWAA** (Managed Workflows
+for Apache Airflow). Each task runs the project image as its own container
+(`DockerOperator` locally; `EcsRunTaskOperator`, `AwsBatchOperator`, or
+`SageMakerProcessingOperator` on AWS), so the command stays identical and only
+where the container runs changes.
 
-Every run writes `outputs/runs/<run_id>/manifest.json` recording the run id (a
-UTC timestamp), start and finish times, the mode, and each stage's status, exit
-code, and duration. It is the audit trail: what ran, when, and whether it
-succeeded.
+The trade-off worth stating: MWAA runs a scheduler and webserver around the
+clock, which is real cost for a job that fires weekly. If minimizing spend
+mattered more than matching the common enterprise stack, a serverless path
+(**Step Functions** sequencing **AWS Batch** / **SageMaker Processing** jobs,
+triggered by **EventBridge**) does the same work and scales to zero between runs.
+The portable runner in `src/pipeline.py` is exactly the seam that lets you swap
+one for the other without touching stage code.
 
-## Deploying it on a cloud service
+### Experiment tracking and model registry: MLflow
 
-The runner is deliberately orchestrator-agnostic. A scheduler only needs to
-invoke stages; it does not need to know what they do. That keeps the deployment
-decision separate from the code.
+[`src/tracking.py`](../src/tracking.py) wraps MLflow for two jobs: logging every
+run's parameters and metrics, and registering trained models so a deployment
+knows which version is live. It is safe to depend on:
 
-### Why not Airflow
+- **Lazy import.** MLflow is imported only when a tracking call runs, so training
+  and scoring never hard-depend on it. Tracking off behaves exactly as before.
+- **Local by default, cloud by env var.** With nothing configured, runs log to a
+  local SQLite backend (MLflow 3 retired the old `./mlruns` file store, so SQLite
+  is the modern local default). Set `MLFLOW_TRACKING_URI` to a hosted server
+  (self-managed on RDS, Databricks, or SageMaker-managed MLflow) and the same
+  code logs there. That is the only change to go local to cloud.
 
-Managed Airflow (GCP Cloud Composer) earns its keep with many interdependent
-DAGs, a team sharing them, and complex backfills, enough to justify a scheduler,
-webserver, and metadata database running around the clock. Composer idles at
-roughly a few hundred dollars a month before a single task runs. This pipeline is
-one linear job on a daily or weekly cron. Paying for an always-on orchestrator to
-run it is the over-engineering trap.
+Promotion uses MLflow 3 **aliases** (`@production`), which replaced the old
+Staging/Production stages: a deployment serves whatever `@production` resolves to,
+and promoting a model just moves that alias.
 
-### The recommended shape (GCP)
+### Input validation and the empty-fold gate
 
-- **Cloud Scheduler** (managed cron) triggers the run.
-- **Cloud Run Jobs** run the light, containerized stages: validate, inventory,
-  and the retail-depth benchmarks. Serverless, billed per minute of execution,
-  scaled to zero between runs.
-- **GCP Batch** runs the one heavy stage. The full train needs about 30 GB of
-  RAM; Cloud Run Jobs cap at 32 GB, so training sits right at the edge. Batch
-  provisions a right-sized VM, runs the stage, and tears it down, which is both
-  safer and cheaper for a job that runs briefly and rarely.
-- **GCP Workflows** (optional) sequences the two execution homes if you want the
-  wiring managed rather than driven by the Python runner inside one container.
+The first stage runs the data contracts in [`src/validate.py`](../src/validate.py):
+schema, contiguous day coverage, the expected store set, no nulls, positive
+prices, and a non-empty training slice before any model sees it. A bad input
+stops the run here with a message that names the problem, instead of failing deep
+inside pandas or LightGBM. The empty-slice check exists because it was a real
+failure: LightGBM reported it only as "Input data must be 2 dimensional and non
+empty".
 
-The same design maps cleanly onto AWS (EventBridge, Step Functions, SageMaker or
-AWS Batch, ECS/Fargate), which is what the earlier `legacy/` SageMaker path
-targeted. Nothing in `src/` is tied to either cloud.
+### Drift monitoring
 
-### What is still open before a real deployment
+The last stage ([`src/run_drift.py`](../src/run_drift.py)) compares recent
+realised demand against an earlier window with the **Population Stability Index**,
+the standard drift metric that Evidently and SageMaker Model Monitor compute. PSI
+is implemented directly (numpy only) to keep the image lean; the same number
+renders as an Evidently report or feeds SageMaker Model Monitor unchanged. By
+default the stage only reports; `--fail-on-drift` makes significant drift a
+non-zero exit an orchestrator can alert on.
 
-The runner, the input contracts, and CI (see below) are in place. Full production
-hardening beyond that is deliberately not done yet, and is honest to name:
+### Infrastructure as code
 
-- **Config-driven runs.** Paths and some artifact filenames are still constants
-  in [`src/config.py`](../src/config.py); a deployment wants an as-of date and
-  paths supplied by config or environment, not code edits.
-- **Versioned artifacts.** Predictions and models write to fixed filenames. A
-  scheduled system wants run-id or date-prefixed artifacts in object storage plus
-  a model registry, so any day's decisions are reproducible.
-- **Observability.** Stages log to stdout and the manifest captures per-run
-  status. Metric emission (accuracy, fill rate, run duration), drift checks, and
-  alerting are the next layer.
+[`infra/terraform/`](../infra/terraform/) provisions the AWS core: versioned,
+encrypted S3 buckets for data and artifacts; an ECR repository with scan-on-push
+and immutable tags; a least-privilege IAM execution role for the stage
+containers; a CloudWatch log group; and an SNS failure-alert topic. Managed
+Airflow (MWAA) is an optional, variable-gated module so the core stack applies on
+its own. The configuration passes `terraform validate` and `terraform fmt`.
 
-## Continuous integration
+## The architecture
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs pyflakes and the
-test suite on every push and pull request. The tests that need the M5 data (the
-WRMSSE, WSPL, and leakage checks) skip cleanly when the files are absent, so the
-metric math, economics, reconciliation, intermittent, cold-start, safety-stock,
-data-contract, and pipeline-runner tests all gate the merge without shipping the
-dataset.
+```mermaid
+flowchart LR
+    subgraph Trigger
+      EB[EventBridge / Airflow schedule]
+    end
+    subgraph Orchestration [MWAA - Airflow DAG]
+      V[validate] --> F[features] --> P[train_point] --> Q[train_quantile] --> I[inventory] --> D[drift]
+    end
+    S3in[(S3: raw data)] --> V
+    ECR[(ECR: stage image)] -.pulls.-> Orchestration
+    P --> ML[(MLflow: tracking + registry)]
+    Q --> ML
+    I --> S3out[(S3: predictions + decisions)]
+    D --> CW[CloudWatch / SNS alerts]
+    EB --> Orchestration
+```
+
+## Deploying it (AWS)
+
+1. **Build and push the image** to ECR (the `terraform output ecr_repository_url`).
+   Tag with the git sha; tags are immutable.
+2. **Apply the core infra**: `terraform apply` in `infra/terraform/` creates the
+   buckets, registry, role, logs, and alert topic.
+3. **Stand up Airflow**: set `create_mwaa = true` with your VPC subnets and
+   security group, or run the serverless Step Functions / Batch path instead.
+4. **Point MLflow** at a hosted tracking server via `MLFLOW_TRACKING_URI`.
+5. **Schedule**: the DAG runs Monday 06:00; EventBridge is the serverless
+   equivalent.
+
+Locally, the whole thing runs with no cloud: `docker build` the image, then either
+`python -m src.pipeline --run` or the local Airflow in
+[`airflow/docker-compose.yaml`](../airflow/docker-compose.yaml).
+
+## What is still open
+
+Honest about the seams a real deployment would still close:
+
+- **Config-driven runs.** Some paths and artifact filenames are still constants in
+  [`src/config.py`](../src/config.py); a scheduled run wants an as-of date and
+  paths from config or environment.
+- **Feature store.** Features are built by [`src/dataset.py`](../src/dataset.py)
+  and cached; a shared Feast or SageMaker Feature Store would guarantee
+  train/serve parity across consumers.
+- **Live infra.** The Terraform is validated but not applied here; standing it up
+  and running one scheduled execution is the next step.
 
 ## Correctness
 
-`tests/test_validate.py` pins the data contracts (each specific violation raises
-a typed `DataContractError`, and the empty-fold guard names the fold).
-`tests/test_pipeline.py` pins the runner machinery with injected fake stages:
-stages run in order, a failure stops the pipeline and marks later stages skipped,
-the manifest is written and well-formed, and stage selection (`--stages`,
-`--from`) preserves the canonical order. Neither test file needs the M5 data, so
-both run in CI.
+The tests that gate this layer, all runnable in CI without the M5 data or a cloud
+account:
+
+- `tests/test_validate.py` (14) pins the data contracts and the empty-fold guard.
+- `tests/test_pipeline.py` (8) pins the runner: order, fail-fast, skip-after-
+  failure, manifest, and stage selection.
+- `tests/test_tracking.py` (3) pins MLflow logging and the registry alias against
+  a local SQLite backend.
+- `tests/test_drift.py` (7) pins PSI: identical distributions score ~0, a clear
+  shift is significant, non-negative, and zero-inflated demand does not blow up.
+- `tests/test_dag.py` imports the Airflow DAG and asserts it parses, has no cycle,
+  and wires the stages in order (skips when Airflow is not installed).

@@ -3,7 +3,7 @@ name = "walmart-forecasting"
 version = "1.0.0"
 description = "M5 demand forecasting (point + 9-quantile) driving newsvendor inventory decisions"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = { file = "LICENSE" }
 
 # Dependencies are pinned in requirements.txt (the source of truth for repro).
@@ -16,7 +16,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 # Sensible defaults: pyflakes (F), pycodestyle (E/W), isort (I), bugbear (B).

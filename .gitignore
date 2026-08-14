@@ -7,12 +7,27 @@ outputs/predictions/
 outputs/submissions/
 # regenerable feature caches (hundreds of MB)
 outputs/cache/
-# per-run pipeline manifests (audit trail, regenerated each run)
+# per-run pipeline manifests and monitoring reports (regenerated each run)
 outputs/runs/
+outputs/drift_report.json
 outputs/*.log
 
 # Legacy heavy artifacts (kept locally, not versioned)
 legacy/old_artifacts/
+
+# MLflow local tracking backend and artifacts (regenerated each run)
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Airflow local runtime (docker-compose writes logs here)
+airflow/logs/
+
+# Terraform local state and provider plugins
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
 
 # Python
 __pycache__/

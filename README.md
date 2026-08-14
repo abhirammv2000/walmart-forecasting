@@ -12,7 +12,7 @@ The project is built in two halves, because a forecast is not a decision:
    simulated against actuals, reporting fill rate and cost.
 
 Everything is measured on a frozen held-out window, is reproducible, and is
-covered by 82 tests, including a leakage test that proves no feature sees the
+covered by 92 tests, including a leakage test that proves no feature sees the
 future. Where a result is limited, this README says so.
 
 ## Results at a glance
@@ -187,29 +187,38 @@ Additional supply-chain methods, each with its own module, tests, and benchmark:
 
 Pinned dependencies (an unpinned `>=` silently changed a result mid-project),
 `deterministic=True` after measuring +/-0.01 run-to-run noise, a feature cache, an
-experiment ledger, and 82 tests covering the metrics, the economics, and the
+experiment ledger, and 92 tests covering the metrics, the economics, and the
 no-leakage guarantee.
 
 Large training runs were executed on GCP (`e2-highmem` / `n2-highmem` VMs, driven
 by the scripts in `scripts_vm/`), staged through GCS, and torn down after each
 run.
 
-The stages are wired together by an orchestrator-agnostic batch runner
-([`src/pipeline.py`](src/pipeline.py)): it validates the inputs against explicit
-data contracts, runs each stage as its own subprocess (memory isolation, and the
-same shape a cloud scheduler invokes), stops on the first failure, and writes a
-per-run manifest. A GitHub Actions workflow runs the tests on every push. See
-[docs/13-pipeline.md](docs/13-pipeline.md) for the runner and the recommended
-GCP deployment (Cloud Scheduler plus Cloud Run Jobs, with the heavy train stage
-on GCP Batch, rather than an always-on Airflow).
+The stages are productionized as a batch pipeline with the tools 2026 ML job
+descriptions ask for. Full detail in [docs/13-pipeline.md](docs/13-pipeline.md):
 
-On the AWS side, the original deployment targeted a serverless batch-inference
-pipeline (SageMaker Batch Transform orchestrated by Step Functions, triggered by
-EventBridge, post-processed by Lambda, surfaced in QuickSight). The implemented
-core of that path (the SageMaker training/transform scripts) is preserved under
-`legacy/`; the Step Functions / Lambda / QuickSight orchestration is design, not
-running code. The rebuilt system in `src/` is cloud-agnostic and was validated on
-GCP.
+* Packaging: a single [`Dockerfile`](Dockerfile) image runs every stage (the
+  stage is chosen by the command), the same pattern a batch scheduler uses.
+* Orchestration: an Apache Airflow DAG ([`airflow/dags/`](airflow/dags/))
+  deployable to AWS MWAA, plus an orchestrator-agnostic Python runner
+  ([`src/pipeline.py`](src/pipeline.py)) for local and container runs. Both run
+  the same stage graph, so they cannot disagree.
+* Input validation: data contracts ([`src/validate.py`](src/validate.py)) fail a
+  run fast on malformed input instead of deep inside LightGBM.
+* Experiment tracking and model registry: MLflow
+  ([`src/tracking.py`](src/tracking.py)), local SQLite by default, a hosted
+  server via `MLFLOW_TRACKING_URI`.
+* Drift monitoring: a PSI check ([`src/run_drift.py`](src/run_drift.py)),
+  compatible with Evidently and SageMaker Model Monitor.
+* Infrastructure as code: Terraform for the AWS core (S3, ECR, IAM, CloudWatch,
+  SNS, optional MWAA) in [`infra/terraform/`](infra/terraform/), passing
+  `terraform validate`.
+* CI: a GitHub Actions workflow runs pyflakes and the tests on every push.
+
+An earlier AWS design targeted SageMaker Batch Transform orchestrated by Step
+Functions; the SageMaker training/transform scripts are preserved under
+`legacy/`. Large training runs during development were executed on GCP
+(`n2-highmem` VMs) and staged through GCS.
 
 ## Reproducing the results
 
@@ -232,10 +241,12 @@ numbers by about 1.4% without changing any conclusion.
 
 * Modeling: Python, LightGBM (Tweedie), XGBoost (multi-quantile), pandas, numpy,
   scipy.
-* Validation and testing: rolling-origin CV, pytest (82 tests including leakage).
-* Compute: GCP Compute Engine and Cloud Storage.
-* Deployment (target/legacy): AWS SageMaker Batch Transform, Step Functions,
-  Lambda, S3, EventBridge, QuickSight.
+* Validation and testing: rolling-origin CV, pytest (92 tests including leakage).
+* MLOps: Docker, Apache Airflow (MWAA), MLflow (tracking + model registry),
+  Terraform, GitHub Actions CI, PSI drift monitoring.
+* AWS: ECR, S3, IAM, CloudWatch, SNS (provisioned in `infra/terraform/`);
+  SageMaker/Step Functions design preserved under `legacy/`.
+* Compute (development): GCP Compute Engine and Cloud Storage.
 
 ## Repository layout
 
@@ -243,10 +254,13 @@ numbers by about 1.4% without changing any conclusion.
 src/         data, features, cache, metrics (WRMSSE + WSPL), CV harness,
              quantile forecasting, newsvendor inventory sim, intermittent,
              reconciliation, cold-start, safety stock, plots, baseline/submission,
-             input validation, and the batch-pipeline runner
-tests/       82 tests: metrics, economics, leakage, the retail-depth modules,
-             data-contract validation, and the pipeline runner
+             input validation, MLflow tracking, drift, and the pipeline runner
+tests/       92 tests: metrics, economics, leakage, the retail-depth modules,
+             data-contract validation, pipeline runner, tracking, drift, DAG
 docs/        01-data through 13-pipeline, experiment logs, img/
+airflow/     Airflow DAG for the batch pipeline + local docker-compose
+infra/       Terraform for the AWS core (S3, ECR, IAM, CloudWatch, SNS, MWAA)
+Dockerfile   one image, every stage (python -m src.<stage>)
 scripts_vm/  cloud run scripts
 .github/     CI workflow (pyflakes + pytest on push and PR)
 legacy/      the original SageMaker/Docker attempt (kept, not used)
@@ -257,7 +271,7 @@ Makefile     make install | test | lint | figures | validate | pipeline
 
 ```bash
 pip install -r requirements.txt          # place the M5 CSVs in data/ (see docs/01-data.md)
-PYTHONPATH=. pytest tests/ -q            # 82 tests
+PYTHONPATH=. pytest tests/ -q            # 92 tests
 
 # Batch pipeline: validate inputs, forecast, decide (print the plan, or --run)
 python -m src.pipeline --mode validation           # see docs/13-pipeline.md
@@ -303,4 +317,4 @@ Common tasks are wrapped in a `Makefile`: `make install`, `make test`,
 | [10-reconciliation](docs/10-reconciliation.md) | Hierarchical reconciliation |
 | [11-coldstart](docs/11-coldstart.md) | New-product / cold-start forecasting |
 | [12-safety-stock](docs/12-safety-stock.md) | Safety stock / reorder point, newsvendor link |
-| [13-pipeline](docs/13-pipeline.md) | Batch-pipeline runner, input validation, cloud deployment |
+| [13-pipeline](docs/13-pipeline.md) | Batch pipeline, MLOps stack (Docker, Airflow, MLflow, Terraform), AWS deployment |
