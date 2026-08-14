@@ -1,6 +1,6 @@
 # Common entry points. Run `make help` for the list.
 # Everything uses PYTHONPATH=. so the top-level `src` package imports cleanly.
-.PHONY: help install test lint figures clean
+.PHONY: help install test lint figures validate pipeline clean
 
 export PYTHONPATH := .
 
@@ -19,6 +19,12 @@ lint:                ## Static checks (unused imports, style)
 
 figures:             ## Regenerate the figures in docs/img
 	python -m src.plots
+
+validate:            ## Run the input data contracts (pipeline gate)
+	python -m src.run_validate --mode validation
+
+pipeline:            ## Print the batch-pipeline plan (add ARGS="--run" to execute)
+	python -m src.pipeline --mode validation $(ARGS)
 
 clean:               ## Remove caches and generated artifacts (keeps committed results)
 	rm -rf outputs/cache/* outputs/*.log **/__pycache__ .pytest_cache

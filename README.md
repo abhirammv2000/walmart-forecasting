@@ -12,7 +12,7 @@ The project is built in two halves, because a forecast is not a decision:
    simulated against actuals, reporting fill rate and cost.
 
 Everything is measured on a frozen held-out window, is reproducible, and is
-covered by 60 tests, including a leakage test that proves no feature sees the
+covered by 82 tests, including a leakage test that proves no feature sees the
 future. Where a result is limited, this README says so.
 
 ## Results at a glance
@@ -187,12 +187,21 @@ Additional supply-chain methods, each with its own module, tests, and benchmark:
 
 Pinned dependencies (an unpinned `>=` silently changed a result mid-project),
 `deterministic=True` after measuring +/-0.01 run-to-run noise, a feature cache, an
-experiment ledger, and 60 tests covering the metrics, the economics, and the
+experiment ledger, and 82 tests covering the metrics, the economics, and the
 no-leakage guarantee.
 
 Large training runs were executed on GCP (`e2-highmem` / `n2-highmem` VMs, driven
 by the scripts in `scripts_vm/`), staged through GCS, and torn down after each
 run.
+
+The stages are wired together by an orchestrator-agnostic batch runner
+([`src/pipeline.py`](src/pipeline.py)): it validates the inputs against explicit
+data contracts, runs each stage as its own subprocess (memory isolation, and the
+same shape a cloud scheduler invokes), stops on the first failure, and writes a
+per-run manifest. A GitHub Actions workflow runs the tests on every push. See
+[docs/13-pipeline.md](docs/13-pipeline.md) for the runner and the recommended
+GCP deployment (Cloud Scheduler plus Cloud Run Jobs, with the heavy train stage
+on GCP Batch, rather than an always-on Airflow).
 
 On the AWS side, the original deployment targeted a serverless batch-inference
 pipeline (SageMaker Batch Transform orchestrated by Step Functions, triggered by
@@ -223,7 +232,7 @@ numbers by about 1.4% without changing any conclusion.
 
 * Modeling: Python, LightGBM (Tweedie), XGBoost (multi-quantile), pandas, numpy,
   scipy.
-* Validation and testing: rolling-origin CV, pytest (60 tests including leakage).
+* Validation and testing: rolling-origin CV, pytest (82 tests including leakage).
 * Compute: GCP Compute Engine and Cloud Storage.
 * Deployment (target/legacy): AWS SageMaker Batch Transform, Step Functions,
   Lambda, S3, EventBridge, QuickSight.
@@ -233,19 +242,26 @@ numbers by about 1.4% without changing any conclusion.
 ```
 src/         data, features, cache, metrics (WRMSSE + WSPL), CV harness,
              quantile forecasting, newsvendor inventory sim, intermittent,
-             reconciliation, cold-start, safety stock, plots, baseline/submission
-tests/       60 tests: metrics, economics, leakage, and the retail-depth modules
-docs/        01-data through 12-safety-stock, experiment logs, img/
+             reconciliation, cold-start, safety stock, plots, baseline/submission,
+             input validation, and the batch-pipeline runner
+tests/       82 tests: metrics, economics, leakage, the retail-depth modules,
+             data-contract validation, and the pipeline runner
+docs/        01-data through 13-pipeline, experiment logs, img/
 scripts_vm/  cloud run scripts
+.github/     CI workflow (pyflakes + pytest on push and PR)
 legacy/      the original SageMaker/Docker attempt (kept, not used)
-Makefile     make install | test | lint | figures
+Makefile     make install | test | lint | figures | validate | pipeline
 ```
 
 ## Quickstart
 
 ```bash
 pip install -r requirements.txt          # place the M5 CSVs in data/ (see docs/01-data.md)
-PYTHONPATH=. pytest tests/ -q            # 60 tests
+PYTHONPATH=. pytest tests/ -q            # 82 tests
+
+# Batch pipeline: validate inputs, forecast, decide (print the plan, or --run)
+python -m src.pipeline --mode validation           # see docs/13-pipeline.md
+python -m src.pipeline --mode validation --run
 
 # Point forecast: train + score on the held-out window
 python -m src.cv --name best --train-start-day 300 --day-floor 300 --final-test
@@ -287,3 +303,4 @@ Common tasks are wrapped in a `Makefile`: `make install`, `make test`,
 | [10-reconciliation](docs/10-reconciliation.md) | Hierarchical reconciliation |
 | [11-coldstart](docs/11-coldstart.md) | New-product / cold-start forecasting |
 | [12-safety-stock](docs/12-safety-stock.md) | Safety stock / reorder point, newsvendor link |
+| [13-pipeline](docs/13-pipeline.md) | Batch-pipeline runner, input validation, cloud deployment |

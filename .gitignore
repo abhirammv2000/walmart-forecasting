@@ -7,6 +7,8 @@ outputs/predictions/
 outputs/submissions/
 # regenerable feature caches (hundreds of MB)
 outputs/cache/
+# per-run pipeline manifests (audit trail, regenerated each run)
+outputs/runs/
 outputs/*.log
 
 # Legacy heavy artifacts (kept locally, not versioned)

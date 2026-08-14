@@ -189,7 +189,7 @@ replenishment system.
 
 ## Correctness guarantees
 
-`tests/test_inventory.py` (12 tests, all passing) pins the economics, not just
+`tests/test_inventory.py` (17 tests, all passing) pins the economics, not just
 the plumbing:
 
 * `Cu == Co` ⇒ critical ratio exactly 0.5 (median); asymmetric costs push it into
