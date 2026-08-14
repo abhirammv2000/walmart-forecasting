@@ -42,6 +42,8 @@ def _build(sales_wide: pd.DataFrame, calendar, prices, encoders) -> pd.DataFrame
 
 @pytest.fixture(scope="module")
 def paired_feature_frames():
+    if not config.SALES_EVALUATION_CSV.exists():
+        pytest.skip("requires the M5 data files (not present in CI)")
     calendar = data.load_calendar()
     prices = data.load_prices()
     sales_wide = data.load_sales_wide(evaluation=True)      # actuals d_1..d_1941

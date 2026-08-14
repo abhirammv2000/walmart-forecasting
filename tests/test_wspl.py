@@ -57,6 +57,8 @@ def test_pinball_low_quantile_punishes_over_forecasting():
 # --------------------------------------------------------------------------- #
 @pytest.fixture(scope="module")
 def evaluator_and_truth():
+    if not config.SALES_EVALUATION_CSV.exists():
+        pytest.skip("requires the M5 data files (not present in CI)")
     eval_wide = data.load_sales_wide(evaluation=True)
     calendar = data.load_calendar()
     prices = data.load_prices()

@@ -31,7 +31,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from . import config, data, dataset, features
+from . import config, data, dataset, features, validate
 from .wrmsse import WRMSSEEvaluator
 
 # last_train_day for each fold; forecast window is the following 28 days.
@@ -76,7 +76,8 @@ def _assemble_pred_wide(predict_rows: pd.DataFrame, preds: np.ndarray,
 # --------------------------------------------------------------------------- #
 def run_fold(feats: pd.DataFrame, last_train_day: int, train_start_day: int,
              params: dict, n_estimators: int, eval_wide: pd.DataFrame,
-             decode: pd.DataFrame, calendar: pd.DataFrame, prices: pd.DataFrame):
+             decode: pd.DataFrame, calendar: pd.DataFrame, prices: pd.DataFrame,
+             fold: str = ""):
     """Train on the fold's window, forecast its 28 days, return WRMSSE + levels."""
     feat_cols = features.feature_columns(feats)
     cat_cols = [c for c in features.CATEGORICAL_FEATURES if c in feat_cols]
@@ -84,6 +85,11 @@ def run_fold(feats: pd.DataFrame, last_train_day: int, train_start_day: int,
     valid_start = last_train_day - config.HORIZON + 1   # last 28 train days = early-stop
     tr = feats[(feats["d_int"] >= train_start_day) & (feats["d_int"] < valid_start)]
     va = feats[(feats["d_int"] >= valid_start) & (feats["d_int"] <= last_train_day)]
+
+    # Fail loudly on an empty slice instead of letting LightGBM raise its cryptic
+    # "Input data must be 2 dimensional and non empty" deep in the stack.
+    validate.validate_train_slice(len(tr), len(va), fold or "fold",
+                                  train_start_day, last_train_day)
 
     dtrain = lgb.Dataset(tr[feat_cols], label=tr["sales"],
                          categorical_feature=cat_cols, free_raw_data=True)
@@ -127,7 +133,7 @@ def run_experiment(name: str, desc: str, params: dict, train_start_day: int,
         ft0 = time.time()
         wrmsse, levels, best_it = run_fold(feats, ltd, train_start_day, params,
                                            n_estimators, eval_wide, decode,
-                                           calendar, prices)
+                                           calendar, prices, fold=fold)
         results[fold] = wrmsse
         iters[fold] = best_it
         print(f"  [{fold}] WRMSSE={wrmsse:.4f}  best_it={best_it}  "

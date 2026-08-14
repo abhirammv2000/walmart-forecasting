@@ -24,6 +24,8 @@ VALID_COLS = [f"d_{d}" for d in range(1914, 1942)]
 
 @pytest.fixture(scope="module")
 def evaluator_and_truth():
+    if not config.SALES_EVALUATION_CSV.exists():
+        pytest.skip("requires the M5 data files (not present in CI)")
     eval_wide = data.load_sales_wide(evaluation=True)
     calendar = data.load_calendar()
     prices = data.load_prices()
