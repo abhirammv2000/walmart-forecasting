@@ -42,11 +42,14 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from . import config
+
 # Cost assumptions, expressed as fractions of unit sell price so they scale with
 # item value. These are *assumptions* - stated explicitly, and swept in the
-# trade-off analysis rather than treated as ground truth.
-DEFAULT_UNDERAGE_FRAC = 0.30   # lost gross margin when we miss a sale
-DEFAULT_OVERAGE_FRAC = 0.03    # per-day holding + markdown/spoilage risk
+# trade-off analysis rather than treated as ground truth. Sourced from config so
+# a deployment can retune them via environment variable in one place.
+DEFAULT_UNDERAGE_FRAC = config.UNDERAGE_FRAC   # lost gross margin when we miss a sale
+DEFAULT_OVERAGE_FRAC = config.OVERAGE_FRAC     # per-day holding + markdown/spoilage risk
 
 
 def critical_ratio(underage_frac: float = DEFAULT_UNDERAGE_FRAC,

@@ -156,6 +156,20 @@ flowchart LR
 5. **Schedule**: the DAG runs Monday 06:00; EventBridge is the serverless
    equivalent.
 
+Nothing above requires editing code. Data and output locations, the training
+window, and the newsvendor cost structure are all environment variables read in
+[`src/config.py`](../src/config.py), so the same image runs against a local
+`data/` folder or an S3-mounted path and an operator retunes costs without a
+redeploy:
+
+| variable | controls |
+|---|---|
+| `WALMART_DATA_DIR` | where the raw M5 CSVs are read from |
+| `WALMART_OUTPUT_DIR` | where models / predictions / submissions are written |
+| `WALMART_TRAIN_START_DAY` | first training day (history vs. RAM) |
+| `WALMART_UNDERAGE_FRAC` / `WALMART_OVERAGE_FRAC` | newsvendor cost structure |
+| `MLFLOW_TRACKING_URI` | local SQLite (default) vs. a hosted tracking server |
+
 Locally, the whole thing runs with no cloud: `docker build` the image, then either
 `python -m src.pipeline --run` or the local Airflow in
 [`airflow/docker-compose.yaml`](../airflow/docker-compose.yaml).
@@ -164,9 +178,6 @@ Locally, the whole thing runs with no cloud: `docker build` the image, then eith
 
 Honest about the seams a real deployment would still close:
 
-- **Config-driven runs.** Some paths and artifact filenames are still constants in
-  [`src/config.py`](../src/config.py); a scheduled run wants an as-of date and
-  paths from config or environment.
 - **Feature store.** Features are built by [`src/dataset.py`](../src/dataset.py)
   and cached; a shared Feast or SageMaker Feature Store would guarantee
   train/serve parity across consumers.
@@ -187,3 +198,5 @@ account:
   shift is significant, non-negative, and zero-inflated demand does not blow up.
 - `tests/test_dag.py` imports the Airflow DAG and asserts it parses, has no cycle,
   and wires the stages in order (skips when Airflow is not installed).
+- `tests/test_config.py` (2) pins the environment overrides and, importantly, that
+  defaults are restored so the reload does not leak into the rest of the suite.

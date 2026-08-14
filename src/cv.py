@@ -195,7 +195,7 @@ def main():
     ap = argparse.ArgumentParser(description="M5 CV harness / experiment runner")
     ap.add_argument("--name", required=True, help="Short experiment id.")
     ap.add_argument("--desc", default="", help="What changed in this experiment.")
-    ap.add_argument("--train-start-day", type=int, default=1300)
+    ap.add_argument("--train-start-day", type=int, default=config.TRAIN_START_DAY)
     ap.add_argument("--n-estimators", type=int, default=1500)
     ap.add_argument("--day-floor", type=int, default=dataset.DEFAULT_DAY_FLOOR,
                     help="Earliest day kept in the feature cache. Must be <= the "

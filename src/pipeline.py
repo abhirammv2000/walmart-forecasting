@@ -58,18 +58,24 @@ class Stage:
     description: str = ""
 
 
-def default_stages(mode: str, train_start_day: int, quantiles_glob: str) -> list[Stage]:
+def default_stages(mode: str, train_start_day: int, quantiles_glob: str,
+                   n_estimators: int | None = None) -> list[Stage]:
     """The canonical forecast-to-decision pipeline, in execution order.
 
     Parametrised by the run's ``mode`` (validation vs evaluation) and the levers
     a scheduled run actually varies, so a deployment overrides these without
-    editing stage code.
+    editing stage code. ``n_estimators`` (when given) caps the point model's
+    boosting rounds, which a smoke or backfill run uses to trade accuracy for
+    speed; left unset, the baseline stage uses its own default.
     """
+    baseline_argv = ["src.baseline", "--mode", mode,
+                     "--train-start-day", str(train_start_day)]
+    if n_estimators is not None:
+        baseline_argv += ["--n-estimators", str(n_estimators)]
     return [
         Stage("validate", ["src.run_validate", "--mode", mode],
               "Run the input data contracts (fail fast on bad input)."),
-        Stage("baseline", ["src.baseline", "--mode", mode,
-                           "--train-start-day", str(train_start_day)],
+        Stage("baseline", baseline_argv,
               "Train the global LightGBM point forecast and write predictions."),
         Stage("inventory", ["src.run_inventory", "--quantiles", quantiles_glob],
               "Turn the quantile forecast into newsvendor stocking decisions."),
@@ -200,7 +206,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Run the forecasting batch pipeline.")
     ap.add_argument("--mode", choices=["validation", "evaluation"],
                     default="validation")
-    ap.add_argument("--train-start-day", type=int, default=1300)
+    ap.add_argument("--train-start-day", type=int, default=config.TRAIN_START_DAY)
+    ap.add_argument("--n-estimators", type=int, default=None,
+                    help="Cap the point model's boosting rounds (speed vs accuracy). "
+                         "Omit to use the baseline's own default.")
     ap.add_argument("--quantiles", default="outputs/predictions/quantiles_*.parquet",
                     help="Glob the inventory stage reads for quantile forecasts.")
     ap.add_argument("--run", action="store_true",
@@ -215,7 +224,8 @@ def main() -> None:
         level=logging.INFO, format="%(asctime)s %(levelname)-5s %(message)s",
         datefmt="%H:%M:%S")
 
-    stages = default_stages(args.mode, args.train_start_day, args.quantiles)
+    stages = default_stages(args.mode, args.train_start_day, args.quantiles,
+                            n_estimators=args.n_estimators)
     only = ([s.strip() for s in args.stages.split(",") if s.strip()]
             if args.stages else None)
     try:

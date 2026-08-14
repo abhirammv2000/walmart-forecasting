@@ -185,8 +185,9 @@ def write_submission(pred_wide, mode, tag):
 def main():
     ap = argparse.ArgumentParser(description="M5 baseline (global LightGBM)")
     ap.add_argument("--mode", choices=["validation", "evaluation"], default="validation")
-    ap.add_argument("--train-start-day", type=int, default=1300,
-                    help="First day used for training (lower = more data, more RAM).")
+    ap.add_argument("--train-start-day", type=int, default=config.TRAIN_START_DAY,
+                    help="First day used for training (lower = more data, more RAM). "
+                         "Defaults to config.TRAIN_START_DAY (env WALMART_TRAIN_START_DAY).")
     ap.add_argument("--n-estimators", type=int, default=1500)
     ap.add_argument("--tag", type=str, default="baseline")
     args = ap.parse_args()
