@@ -26,5 +26,8 @@ matplotlib>=3.8
 # local sqlite db and switch to a hosted server via MLFLOW_TRACKING_URI.
 mlflow==3.15.1
 
+# AWS SDK for the S3-native storage layer and SageMaker job submission.
+boto3==1.43.72
+
 # Testing
 pytest==8.4.2
