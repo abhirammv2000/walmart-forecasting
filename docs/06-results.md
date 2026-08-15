@@ -12,6 +12,31 @@
 **Config:** single global LightGBM, Tweedie objective, non-recursive features
 (all lags ≥ 28), release filtering, `train_start_day=300` (42.4M training rows).
 
+## WAPE (the interpretable companion to WRMSSE)
+
+WRMSSE is the competition metric but is not intuitive outside forecasting.
+**WAPE** = `sum(|actual - forecast|) / sum(|actual|)` answers "what fraction of
+demand did we get wrong," and unlike MAPE it is defined on zero-heavy demand.
+WAPE depends heavily on the aggregation level (errors cancel as you sum across
+series), so it is reported at every level rather than as a single number. From
+[`src/wape.py`](../src/wape.py) on the `train_start_day=1300` model
+(WRMSSE 0.6508), held-out window d1914–1941:
+
+| level | model WAPE | seasonal-naive | vs seasonal-naive | vs 28-day mean |
+|---|---:|---:|---:|---:|
+| total (national) | **6.1%** | 8.6% | **-29%** | -48% |
+| state | 6.6% | 8.8% | -26% | -49% |
+| store | 7.7% | 9.7% | -21% | -44% |
+| category | 6.6% | 8.9% | -26% | -47% |
+| department | 7.0% | 9.5% | -26% | -49% |
+| item (across stores) | 30.5% | 36.4% | -16% | -8% |
+| item × store (bottom) | 72.8% | 86.2% | -16% | -1% |
+
+The ~6% aggregate WAPE and ~73% bottom-level WAPE are both correct and expected:
+individual item-store-days are genuinely noisy (68% are zero sales), but those
+errors cancel on aggregation. Any accuracy claim must state the level. Reproduce
+with `python -m src.wape` (writes `outputs/wape_by_level.csv`).
+
 Reproduce:
 ```bash
 python -m src.cv --name best --desc "best config" \
