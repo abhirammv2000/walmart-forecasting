@@ -81,6 +81,8 @@ def default_stages(mode: str, train_start_day: int, quantiles_glob: str,
               "Turn the quantile forecast into newsvendor stocking decisions."),
         Stage("drift", ["src.run_drift", "--mode", mode],
               "Monitor demand drift (PSI) after the run."),
+        Stage("report", ["src.run_report"],
+              "Publish result tables to S3 (the BI/QuickSight data layer)."),
     ]
 
 

@@ -106,6 +106,7 @@ def test_unknown_stage_is_rejected():
 def test_default_stages_are_in_canonical_order():
     stages = pl.default_stages("validation", train_start_day=1300,
                                quantiles_glob="outputs/predictions/q_*.parquet")
-    assert [s.name for s in stages] == ["validate", "baseline", "inventory", "drift"]
+    assert [s.name for s in stages] == ["validate", "baseline", "inventory",
+                                        "drift", "report"]
     # validate must be first so bad input is caught before any heavy compute.
     assert stages[0].name == "validate"
