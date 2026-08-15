@@ -29,5 +29,8 @@ pipeline:            ## Print the batch-pipeline plan (add ARGS="--run" to execu
 docker:              ## Build the one-image-per-stage container
 	docker build -t walmart-forecasting:local .
 
+dashboard:           ## Launch the local results dashboard
+	streamlit run src/dashboard.py
+
 clean:               ## Remove caches and generated artifacts (keeps committed results)
 	rm -rf outputs/cache/* outputs/*.log **/__pycache__ .pytest_cache

@@ -18,8 +18,10 @@ scikit-learn==1.7.2
 scipy==1.18.0             # inverse normal CDF for safety-stock service factors
 psutil==7.0.0
 # Viz-only and off the training/serving path (figures are pre-rendered into
-# docs/img), so this is a floor rather than an exact pin.
+# docs/img), so these are floors rather than exact pins.
 matplotlib>=3.8
+# Local results dashboard (src/dashboard.py); the cloud deployment uses QuickSight.
+streamlit>=1.40
 
 # Experiment tracking and model registry. MLflow 3 requires a database tracking
 # backend (the old ./mlruns file store is maintenance-only), so runs default to a
