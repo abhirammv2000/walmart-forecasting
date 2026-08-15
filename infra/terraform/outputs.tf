@@ -18,6 +18,11 @@ output "task_role_arn" {
   value       = aws_iam_role.pipeline_task.arn
 }
 
+output "sagemaker_role_arn" {
+  description = "IAM role a SageMaker training job assumes."
+  value       = aws_iam_role.sagemaker.arn
+}
+
 output "log_group" {
   description = "CloudWatch log group for pipeline stage logs."
   value       = aws_cloudwatch_log_group.pipeline.name
