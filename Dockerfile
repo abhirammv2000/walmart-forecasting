@@ -38,10 +38,10 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 # never baked into the image.
 COPY src/ ./src/
 
-# Run as a non-root user; several registries and orchestrators reject root images.
-RUN useradd --create-home --uid 1000 appuser \
-    && mkdir -p /app/outputs && chown -R appuser:appuser /app
-USER appuser
+# Run as root. SageMaker pre-creates /opt/ml/model and /opt/ml/output as root and
+# a non-root container user cannot write the model artifact there, which is the
+# one hard requirement of a SageMaker training container.
+RUN mkdir -p /app/outputs
 
 # The entrypoint is the interpreter, so the command is just the module to run.
 # This makes every stage a one-line container invocation.
