@@ -20,8 +20,10 @@ psutil==7.0.0
 # Viz-only and off the training/serving path (figures are pre-rendered into
 # docs/img), so these are floors rather than exact pins.
 matplotlib>=3.8
-# Local results dashboard (src/dashboard.py); the cloud deployment uses QuickSight.
+# Results BI dashboard (src/dashboard.py): Streamlit + Altair, connected to the
+# Athena/S3 result layer. altair ships with streamlit but is imported directly.
 streamlit>=1.40
+altair>=5.0
 
 # Experiment tracking and model registry. MLflow 3 requires a database tracking
 # backend (the old ./mlruns file store is maintenance-only), so runs default to a

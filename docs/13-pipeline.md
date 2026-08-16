@@ -45,21 +45,38 @@ python -m src.pipeline --run --from baseline              # resume onward
 | Concern | Tool | In this repo |
 |---|---|---|
 | Packaging | **Docker** (one image, stage chosen by command) | [`Dockerfile`](../Dockerfile), [`.dockerignore`](../.dockerignore) |
+| Cloud training | **AWS SageMaker** (bring-your-own-container) | [`src/sagemaker_train.py`](../src/sagemaker_train.py), [`src/sagemaker_launch.py`](../src/sagemaker_launch.py) |
 | Orchestration | **Apache Airflow** (managed: **MWAA**) | [`airflow/dags/`](../airflow/dags/), [`airflow/docker-compose.yaml`](../airflow/docker-compose.yaml) |
 | Experiment tracking + model registry | **MLflow** | [`src/tracking.py`](../src/tracking.py), wired into [`src/cv.py`](../src/cv.py) |
 | Input validation | data contracts | [`src/validate.py`](../src/validate.py), [`src/run_validate.py`](../src/run_validate.py) |
 | Drift monitoring | **PSI** (Evidently / SageMaker Model Monitor compatible) | [`src/drift.py`](../src/drift.py), [`src/run_drift.py`](../src/run_drift.py) |
+| Result storage + BI | **S3 → Athena → Streamlit** | [`src/run_report.py`](../src/run_report.py), [`src/storage.py`](../src/storage.py), [`infra/athena/`](../infra/athena/), [`src/dashboard.py`](../src/dashboard.py) |
 | Infrastructure as code | **Terraform** (AWS) | [`infra/terraform/`](../infra/terraform/) |
 | CI | **GitHub Actions** | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
+
+### Serving and BI (pipeline → S3 → Athena → dashboard)
+
+The reporting stage ([`src/run_report.py`](../src/run_report.py)) publishes the
+result tables (WAPE by level, inventory policy comparison, cost/service curve,
+drift) to the versioned S3 artifacts bucket. Athena external tables
+([`infra/athena/`](../infra/athena/)) sit over that S3 layer so the results are
+queryable with SQL, and the Streamlit dashboard
+([`src/dashboard.py`](../src/dashboard.py)) reads either the Athena tables (cloud)
+or the local files (offline). The point model itself trains on **SageMaker** as a
+bring-your-own-container job that reuses the project image; the launcher overrides
+the container entry point to `python -m src.sagemaker_train` and writes the model
+to the artifacts bucket.
 
 ### Containerization
 
 One image runs every stage; the stage is chosen by the command
 (`python -m src.<stage>`), which is how a batch scheduler launches work. A
 code-only change does not reinstall the scientific stack (dependencies are a
-separate, earlier layer), the image runs as a non-root user, and data and outputs
-are mounted or read from S3 at run time rather than baked in. The image targets
-Python 3.12, the floor the pinned dependencies require.
+separate, earlier layer), and data and outputs are mounted or read from S3 at run
+time rather than baked in. The image targets Python 3.12, the floor the pinned
+dependencies require, and runs as root because SageMaker pre-creates
+`/opt/ml/model` and `/opt/ml/output` as root and a non-root training container
+cannot write the model artifact there.
 
 ### Orchestration: Airflow, and the honest trade-off
 
