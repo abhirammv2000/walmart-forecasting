@@ -53,7 +53,7 @@ item. These are assumptions, so we don't rest on them: the trade-off curve
 ## The simulation
 
 Periodic review with an order-up-to level, run against the **actual realised
-demand** of the held-out window (d1914–1941):
+demand** of the held-out window (d1914-1941):
 
 ```
 each day:  order    = max(0, order_up_to - on_hand)   # can't un-order stock
@@ -83,7 +83,7 @@ python -m src.run_inventory --quantiles "outputs/predictions/quantiles_*.parquet
 Outputs `outputs/inventory_policy_comparison.csv` and
 `outputs/inventory_service_curve.csv`.
 
-### Policy comparison, held-out window d1914–1941, all 30,490 series
+### Policy comparison, held-out window d1914-1941, all 30,490 series
 
 | policy | fill rate | stockout rate | holding | shortage | **total cost** |
 |---|---|---|---|---|---|
@@ -192,12 +192,12 @@ replenishment system.
 `tests/test_inventory.py` (17 tests, all passing) pins the economics, not just
 the plumbing:
 
-* `Cu == Co` ⇒ critical ratio exactly 0.5 (median); asymmetric costs push it into
+* `Cu == Co` => critical ratio exactly 0.5 (median); asymmetric costs push it into
   the correct tail
 * order-up-to levels interpolate the quantile function correctly, are **monotone
   in service level**, and never extrapolate beyond the modelled quantiles
-* simulation mechanics: perfect foresight ⇒ zero cost and 100% fill; ordering
-  nothing ⇒ zero fill and no holding cost; over-ordering ⇒ holding but no
+* simulation mechanics: perfect foresight => zero cost and 100% fill; ordering
+  nothing => zero fill and no holding cost; over-ordering => holding but no
   shortage; carryover reduces ordering
 * **the headline claim**: with `Cu >> Co`, the newsvendor quantile policy costs
   strictly less than ordering the mean

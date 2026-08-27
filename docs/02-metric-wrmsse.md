@@ -52,7 +52,7 @@ history), the weights (from last-28-day dollars), and the aggregated ground
 truth. Then `.score(pred_wide)` aggregates a prediction frame to each level and
 returns the overall WRMSSE (optionally the 12 per-level scores).
 
-We score the **validation window (d_1914–1941)** locally on every run, training
+We score the **validation window (d_1914-1941)** locally on every run, training
 only on d_1..d_1913 so there is no leakage.
 
 ## Sanity checks (reference values)
@@ -66,7 +66,7 @@ benchmark numbers, confirming the implementation:
 | Mean of last 28 training days, repeated | ~1.08 |
 
 The per-level pattern is also correct: bottom levels (item×store ≈ 0.87) score
-better than aggregate levels (total/state ≈ 1.1–1.2), exactly as expected for a
+better than aggregate levels (total/state ≈ 1.1-1.2), exactly as expected for a
 flat naive forecast.
 
 ## Intuition for targets
@@ -74,6 +74,6 @@ flat naive forecast.
 | WRMSSE | Meaning |
 |--------|---------|
 | ~1.0   | About as good as a naive seasonal forecast |
-| ~0.55–0.65 | Solid single-model LightGBM baseline |
+| ~0.55-0.65 | Solid single-model LightGBM baseline |
 | ~0.52  | Top public-LB single models |
 | ~0.520 | M5 competition winner (heavy ensembling) |

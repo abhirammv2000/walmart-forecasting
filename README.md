@@ -4,16 +4,15 @@ Predict daily unit sales for 30,490 Walmart item-store series, quantify the
 uncertainty around each forecast, and turn that uncertainty into stocking
 decisions whose cost is measured against real held-out demand.
 
-The project is built in two halves, because a forecast is not a decision:
+The project is in two halves:
 
 1. Demand forecasting: a global LightGBM point model (WRMSSE) and a nine-quantile
    distributional model (weighted scaled pinball loss).
 2. Inventory / replenishment: a newsvendor policy on top of those quantiles,
    simulated against actuals, reporting fill rate and cost.
 
-Everything is measured on a frozen held-out window, is reproducible, and is
-covered by 94 tests, including a leakage test that proves no feature sees the
-future. Where a result is limited, this README says so.
+Everything is measured on a frozen held-out window and covered by 94 tests,
+including a leakage test that checks no feature can see the future.
 
 ## Results at a glance
 
@@ -26,8 +25,8 @@ Forecasting (held-out window d1914-1941, scored once):
 | Seasonal-naive baseline | ~1.08, so the model is ~40% better |
 | Bottom-level weighted SPL (9 quantiles) | 0.2606 |
 
-CV and held-out agree within 0.007, so the validation scheme was not overfit,
-which was the single most common M5 failure mode.
+CV and held-out agree within 0.007, so the validation scheme was not overfit.
+Overfitting a single validation window is what sank a lot of M5 entries.
 
 Inventory decision (same window, all 30,490 series, `Cu`=0.30*price, `Co`=0.03*price):
 
@@ -39,8 +38,8 @@ Inventory decision (same window, all 30,490 series, `Cu`=0.30*price, `Co`=0.03*p
 
 Against the fair baseline (the point forecast a planner would actually order to),
 the newsvendor policy is 42% cheaper (about $226K) and lifts fill rate from 61% to
-92%. The check that ties theory to practice: the empirically cost-minimising
-service level (0.900) matches the theoretical critical ratio (0.909).
+92%. The empirically cost-minimising service level (0.900) also lands on the
+theoretical critical ratio (0.909), which is a useful sanity check.
 
 ![Point forecast vs median vs newsvendor: 42% lower cost, fill rate 61 to 92](docs/img/policy_comparison.png)
 
@@ -53,8 +52,7 @@ A note on scope: WRMSSE 0.6475 is a solid single-model result, not a
 leaderboard-topping one (strong public single models reach ~0.52 with heavy
 tuning, per-store models, and ensembling, which are out of scope here). The
 quantile model is data-limited (see the uncertainty section), so its SPL is a
-working number, not a competitive one. The value of this project is the honest,
-end-to-end pipeline from raw data to a costed decision, not any single metric.
+working number rather than a competitive one.
 
 ## The business problem
 
@@ -65,7 +63,7 @@ demand forecasting through to replenishment, to manage two costly risks:
 1. Stock-outs: lost revenue when demand exceeds what is on the shelf.
 2. Overstocking: holding, markdown, and spoilage cost on slow-moving items.
 
-The catch that makes it hard: 68% of the bottom-level series-days are zeros
+What makes it hard: 68% of the bottom-level series-days are zeros
 (intermittent demand). The right order quantity for such items is not the average
 forecast, it is a tail quantile, which is why the project carries the demand
 distribution all the way through to the decision.
@@ -73,8 +71,8 @@ distribution all the way through to the decision.
 ![Distribution of the zero-sales-day fraction across series; 68% of series-days are zero](docs/img/demand_intermittency.png)
 
 Most items do not sell on most days. A model that minimises average error learns
-to predict about 0, so the average forecast is useless for stocking. You need the
-upper tail.
+to predict about 0, which is no use for stocking, so you have to work from the
+upper tail instead.
 
 ## Part 1: the forecasting model
 
@@ -97,8 +95,7 @@ Feature engineering: 33 base features capturing temporal dynamics and pricing.
 
 Extra feature groups (longer rolling windows, richer price/calendar signals) were
 implemented and A/B-tested on CV, then shelved because they produced no measurable
-gain at fixed hyperparameters. Reporting what did not work is part of the point;
-see [docs/05-features.md](docs/05-features.md).
+gain at fixed hyperparameters. See [docs/05-features.md](docs/05-features.md).
 
 ![Aggregate daily forecast vs actual over the 28-day horizon, MAPE 6.2%](docs/img/forecast_vs_actual.png)
 
@@ -131,7 +128,7 @@ scaled pinball loss), the official M5 uncertainty metric.
 The output is a full distribution per series-day. The inventory policy reads its
 order quantity straight off this fan.
 
-Limitation, stated plainly: this model is trained on about 4.1M rows (vs the point
+Limitation: this model is trained on about 4.1M rows (vs the point
 model's 42M) because multi-quantile training is expensive. A retrain at 4x the
 rounds moved SPL only 0.2618 to 0.2606, so rounds are not the bottleneck,
 training-data volume is. More data is the clearest remaining win. See
@@ -152,17 +149,15 @@ actual realised demand, carrying inventory over day to day, and report fill rate
 stockout rate, and holding/shortage/total cost.
 
 Result: against ordering the point forecast, the newsvendor policy cuts total cost
-by 42% (about $226K) and lifts fill rate from 61% to 92%. The sharpest finding:
-with 68% of series-days being zeros, the median forecast is 0 for most SKU-days
-(ordering it gives only 49% fill), so a central forecast structurally under-serves
-intermittent demand, and no amount of accuracy tuning fixes that. You need the
-distribution.
+by 42% (about $226K) and lifts fill rate from 61% to 92%. With 68% of
+series-days being zeros the median forecast is 0 for most SKU-days, and ordering
+it gives only 49% fill, so a central forecast will always under-serve
+intermittent demand no matter how well it is tuned.
 
 ![Total cost vs target service level: a U-curve whose minimum sits on the theoretical critical ratio](docs/img/cost_service_curve.png)
 
 Sweeping the service level traces a cost U-curve whose empirical minimum (0.90)
-lands almost exactly on the newsvendor critical ratio (0.909), so the model and
-the theory agree.
+lands almost exactly on the newsvendor critical ratio (0.909).
 
 The simulation also supports a non-zero lead time, where stock must cover the
 `L+R`-day protection interval. Since quantiles are not additive, that interval is
@@ -170,7 +165,7 @@ built by sampling demand paths and re-extracting the quantile. Full analysis,
 including the service-level/cost trade-off curve, in
 [docs/08-inventory.md](docs/08-inventory.md).
 
-## Retail depth (beyond the two core tracks)
+## Other supply-chain methods
 
 Additional supply-chain methods, each with its own module, tests, and benchmark:
 
@@ -194,15 +189,15 @@ Large training runs were executed on GCP (`e2-highmem` / `n2-highmem` VMs, drive
 by the scripts in `scripts_vm/`), staged through GCS, and torn down after each
 run.
 
-The stages are productionized as a batch pipeline with the tools 2026 ML job
-descriptions ask for. Full detail in [docs/13-pipeline.md](docs/13-pipeline.md):
+The stages are wired up as a batch pipeline. Full detail in
+[docs/13-pipeline.md](docs/13-pipeline.md):
 
 * Packaging: a single [`Dockerfile`](Dockerfile) image runs every stage (the
   stage is chosen by the command), the same pattern a batch scheduler uses.
 * Orchestration: an Apache Airflow DAG ([`airflow/dags/`](airflow/dags/))
   deployable to AWS MWAA, plus an orchestrator-agnostic Python runner
   ([`src/pipeline.py`](src/pipeline.py)) for local and container runs. Both run
-  the same stage graph, so they cannot disagree.
+  the same stage graph.
 * Input validation: data contracts ([`src/validate.py`](src/validate.py)) fail a
   run fast on malformed input instead of deep inside LightGBM.
 * Experiment tracking and model registry: MLflow
@@ -217,8 +212,7 @@ descriptions ask for. Full detail in [docs/13-pipeline.md](docs/13-pipeline.md):
 
 An earlier AWS design targeted SageMaker Batch Transform orchestrated by Step
 Functions; the SageMaker training/transform scripts are preserved under
-`legacy/`. Large training runs during development were executed on GCP
-(`n2-highmem` VMs) and staged through GCS.
+`legacy/`.
 
 ## Reproducing the results
 

@@ -1,32 +1,28 @@
 """Hierarchical forecast reconciliation.
 
-Forecasts made independently at each level of a hierarchy are almost never
-**coherent**: the item forecasts don't add up to the department forecast, which
-doesn't add up to the total. That's a problem operationally - finance plans off
-the top, replenishment off the bottom, and they disagree. Reconciliation forces
-coherence, and the good methods (MinT) *improve accuracy* while doing it by
-borrowing strength across levels.
+Forecasts made independently at each level of a hierarchy rarely add up: the
+item forecasts do not sum to the department forecast, which does not sum to the
+total. That is awkward operationally, since finance plans off the top and
+replenishment off the bottom. Reconciliation forces coherence, and MinT also
+improves accuracy by borrowing strength across levels.
 
-The maths (Hyndman & Athanasopoulos; Wickramasuriya et al. 2019)
---------------------------------------------------------------
-Let ``S`` be the (n_nodes x n_bottom) **summing matrix** mapping the bottom series
-to every node in the hierarchy (its bottom block is the identity). Base forecasts
-``yhat`` (one per node) are reconciled as::
+Following Hyndman & Athanasopoulos and Wickramasuriya et al. (2019). Let S be
+the (n_nodes x n_bottom) summing matrix mapping bottom series to every node (its
+bottom block is the identity). Base forecasts yhat are reconciled as::
 
     ytilde = S @ G @ yhat
 
-where ``G`` (n_bottom x n_nodes) maps base forecasts to reconciled bottom-level
-forecasts. The methods differ only in ``G``:
+where G (n_bottom x n_nodes) maps base forecasts to reconciled bottom-level
+forecasts. The methods differ only in G:
 
-* **bottom-up**    G selects the bottom rows (ignore aggregate forecasts).
-* **top-down**     disaggregate the top forecast by historical proportions.
-* **OLS**          G = (SᵀS)⁻¹Sᵀ  - MinT with an identity error covariance.
-* **WLS (struct)** weight each node by how many bottom series it aggregates.
-* **MinT (shrink)** weight by the (shrunk) covariance of base forecast errors -
-  the minimum-trace optimal reconciliation.
+* bottom-up     G selects the bottom rows, ignoring aggregate forecasts.
+* top-down      disaggregate the top forecast by historical proportions.
+* OLS           G = (S'S)^-1 S', MinT with an identity error covariance.
+* WLS (struct)  weight each node by how many bottom series it aggregates.
+* MinT (shrink) weight by the shrunk covariance of base forecast errors.
 
-All reconciled forecasts are coherent by construction (they are ``S`` times a
-bottom-level vector).
+Everything reconciled is coherent by construction, being S times a bottom-level
+vector.
 """
 from __future__ import annotations
 

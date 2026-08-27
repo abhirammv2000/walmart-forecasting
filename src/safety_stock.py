@@ -1,36 +1,29 @@
-"""Classical safety-stock / reorder-point inventory formulas.
+"""Classical safety-stock and reorder-point formulas.
 
-The textbook continuous- and periodic-review models. They matter here for two
-reasons: they're the language planners actually use, and they make the link
-between the **newsvendor** decision and the everyday "safety stock" number
-explicit.
+The textbook continuous- and periodic-review models. Worth having because they
+are the language planners use, and because they connect the newsvendor decision
+to the everyday "safety stock" number.
 
-The formulas (normal-demand approximation)
-------------------------------------------
-With daily demand mean ``mu`` and standard deviation ``sigma``, lead time ``L``
-and review period ``R``:
+With daily demand mean mu and standard deviation sigma, lead time L and review
+period R:
 
-* **service factor**   ``z = Phi^-1(service_level)``  (inverse normal CDF)
-* **safety stock**     ``SS = z * sigma * sqrt(L + R)``
-* **reorder point**    ``ROP = mu * L + z * sigma * sqrt(L)``  (continuous review)
-* **order-up-to**      ``S = mu * (L + R) + z * sigma * sqrt(L + R)``  (periodic review)
+* service factor   z = Phi^-1(service_level), the inverse normal CDF
+* safety stock     SS = z * sigma * sqrt(L + R)
+* reorder point    ROP = mu * L + z * sigma * sqrt(L), continuous review
+* order-up-to      S = mu * (L + R) + z * sigma * sqrt(L + R), periodic review
 
-The `sqrt(L+R)` is the **protection interval**: you must cover demand variability
-over the whole window until the next order arrives, and variance adds over
-independent days.
+sqrt(L+R) is the protection interval: stock has to cover demand variability over
+the whole window until the next order lands, and variance adds over independent
+days.
 
-The connection to the newsvendor
---------------------------------
-Order-up-to ``S = mu + z*sigma`` is nothing but the **demand quantile at
-probability ``Phi(z)``** *assuming demand is normal*. Set the service level equal
-to the newsvendor critical ratio ``CR = Cu/(Cu+Co)`` and this **is** the
-newsvendor order - just written as "mean + buffer" instead of ``F^-1(CR)``.
+Order-up-to S = mu + z*sigma is just the demand quantile at probability Phi(z),
+assuming demand is normal. Set the service level to the newsvendor critical
+ratio CR = Cu/(Cu+Co) and it is the newsvendor order written as "mean + buffer"
+instead of F^-1(CR).
 
-So safety-stock IS newsvendor under a Gaussian demand model. Its weakness is
-exactly that assumption: retail demand is zero-inflated and right-skewed, the
-normal has thin symmetric tails (and can even imply negative demand), so the
-formula **under-stocks** intermittent items. That is the quantitative case for
-forecasting the distribution directly (``src.quantile``) instead.
+The weakness is that normality assumption. Retail demand is zero inflated and
+skewed right while the normal has thin symmetric tails, so the formula
+under-stocks intermittent items. See src.quantile for the alternative.
 """
 from __future__ import annotations
 

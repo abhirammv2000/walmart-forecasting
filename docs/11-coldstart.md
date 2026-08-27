@@ -54,11 +54,11 @@ profile, the best you could do knowing nothing about the item) and the full
    random), which is a different, harder problem, deliberately out of scope (see
    the pricing note in the roadmap).
 
-**The practical takeaway**, the one to say in an interview: you forecast a new
-product by borrowing the demand *shape* of its closest analogs, you expect a real
-accuracy penalty until it has history of its own, and you graduate it onto the
-main model once it does. Getting the analog definition right (attributes, price
-tier, region) matters more than the model.
+**The practical takeaway:** you forecast a new product by borrowing the demand
+*shape* of its closest analogs, you expect a real accuracy penalty until it has
+history of its own, and you move it onto the main model once it does. Getting
+the analog definition right (attributes, price tier, region) matters more than
+the model does.
 
 ## Correctness
 

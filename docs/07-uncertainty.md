@@ -96,7 +96,7 @@ future work rather than faked. The evaluator supports this via
 
 ## Results
 
-Final held-out window d1914–1941, XGBoost multi-quantile:
+Final held-out window d1914-1941, XGBoost multi-quantile:
 
 | metric | value |
 |---|---|

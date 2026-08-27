@@ -1,39 +1,26 @@
-"""Nine-quantile demand forecasting (M5 Uncertainty track).
+"""Nine-quantile demand forecasting (M5 uncertainty track).
 
-Produces a **predictive distribution** per (item, store, day) rather than a
-single number. This is what the inventory policy in Project 2 consumes: a
-newsvendor order quantity *is* a quantile of demand, so the distribution is the
-deliverable, not a nice-to-have.
+Produces a distribution per (item, store, day) instead of a single number, which
+is what the inventory policy needs: a newsvendor order quantity is a quantile.
 
-Two backends
-------------
-``lightgbm`` (CPU)
-    Nine independent fits, ``objective="quantile", alpha=u``. Matches the engine
-    used for the point model, so the two tracks share tuning intuition. Slow:
-    nine passes over ~33M rows.
+Two backends:
 
-``xgboost`` (GPU)
-    **One** fit. XGBoost's ``reg:quantileerror`` accepts ``quantile_alpha`` as a
-    *list* and trains a multi-output model, so all nine quantiles come from a
-    single booster - collapsing 9 sequential trainings into 1, on the GPU.
-    This is the reason the GPU is worth it here; it is a structural win, not
-    just faster arithmetic.
+lightgbm (CPU)
+    Nine independent fits, objective="quantile", alpha=u. Same engine as the
+    point model. Slow, nine passes over ~33M rows.
 
-Both return a :class:`QuantileModel`, so the rest of the pipeline is
-backend-agnostic.
+xgboost (GPU)
+    One fit. reg:quantileerror takes quantile_alpha as a list and trains a
+    multi-output model, so all nine quantiles come out of a single booster.
 
-Quantile crossing
------------------
-Nothing forces ``q_0.005 <= ... <= q_0.995`` (independent fits in the LightGBM
-case; no monotonicity constraint in either). A crossed set is not a valid
-distribution and would break the newsvendor lookup, so predictions are sorted
-per (series, day) - the standard, loss-preserving fix - and the pre-sort
-crossing rate is reported as a diagnostic.
+Both return a QuantileModel so the rest of the pipeline does not care which.
 
-Aggregation
------------
-Quantiles are **not additive**: these bottom-level quantiles must not be summed
-to score upper hierarchy levels. See ``docs/07-uncertainty.md``.
+Nothing forces q_0.005 <= ... <= q_0.995, and a crossed set is not a valid
+distribution and breaks the newsvendor lookup. Predictions are sorted per
+(series, day) and the pre-sort crossing rate is reported as a diagnostic.
+
+These are bottom-level quantiles and must not be summed to score upper levels.
+See docs/07-uncertainty.md.
 """
 from __future__ import annotations
 

@@ -1,32 +1,29 @@
-"""WRMSSE - the official M5 *Accuracy* metric.
+"""WRMSSE, the M5 accuracy metric.
 
-The competition scores point forecasts with the **Weighted Root Mean Squared
-Scaled Error**, averaged over **12 levels of aggregation** (grand total down to
-the 30,490 individual item-store series).
+Weighted root mean squared scaled error, averaged over 12 levels of aggregation
+from the grand total down to the 30,490 item-store series.
 
-For a single series *i*::
+For a single series i::
 
-                  sqrt( mean_t   (y_t - yhat_t)^2  over the 28 horizon days )
-    RMSSE_i =     ------------------------------------------------------------
-                  sqrt( mean_t   (y_t - y_{t-1})^2 over the training history )
+    RMSSE_i = sqrt(mean_t (y_t - yhat_t)^2 over the 28 horizon days)
+              / sqrt(mean_t (y_t - y_{t-1})^2 over the training history)
 
-* **Numerator**: RMS forecast error over the horizon.
-* **Denominator**: RMS error of a *naive one-step* forecast on the training
-  history, trimmed to start at the series' first non-zero sale so the long
-  "not yet launched" prefix doesn't deflate the scale.
-* "Scaled" -> dividing by the naive error makes series comparable regardless of
-  volume. **RMSSE < 1 means you beat the naive forecast.**
+The denominator is the error of a naive one-step forecast on the training
+history, trimmed to start at the series' first non-zero sale so the long "not
+yet launched" prefix does not deflate the scale. Dividing by it makes series
+comparable regardless of volume, and RMSSE < 1 means you beat the naive
+forecast.
 
-Each series is weighted by its dollar sales over the last 28 training days
-(normalised to sum to 1 per level), then::
+Each series is weighted by its dollar sales over the last 28 training days,
+normalised to sum to 1 per level::
 
-    WRMSSE = (1/12) * sum_over_levels sum_over_series  w_i * RMSSE_i
+    WRMSSE = (1/12) * sum_over_levels sum_over_series w_i * RMSSE_i
 
-The 12-level aggregation and the dollar weights live in :mod:`src.hierarchy`,
-shared with the uncertainty metric (:mod:`src.wspl`) so the two cannot drift.
+The 12-level aggregation and the dollar weights live in src.hierarchy, shared
+with src.wspl so the two metrics cannot drift apart.
 
-Validated in ``tests/test_wrmsse.py``: a perfect forecast scores 0, and naive
-baselines reproduce known M5 magnitudes (~1.46 last-day, ~1.08 28-day-mean).
+tests/test_wrmsse.py checks a perfect forecast scores 0 and that naive baselines
+reproduce the known M5 magnitudes (~1.46 last-day, ~1.08 28-day-mean).
 """
 from __future__ import annotations
 

@@ -49,7 +49,7 @@ forecasts add up.
 | wls_struct | | 1.351 | 1.287 | 1.729 | 1.452 | 1.455 |
 | **MinT (shrink)** | | 1.249 | 1.249 | **1.508** | 1.387 | **1.348** |
 
-## What this shows (the interview points)
+## What this shows
 
 1. **MinT gives you coherence for free, and a little accuracy on top.** It's the
    best overall (1.348 < base 1.381), improving the *aggregate* levels (Category

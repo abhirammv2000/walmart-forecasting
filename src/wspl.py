@@ -1,42 +1,27 @@
-"""WSPL - the official M5 *Uncertainty* metric.
+"""WSPL, the M5 uncertainty metric.
 
-Where WRMSSE grades a single number per day, the uncertainty track grades a
-**predictive distribution**, represented by nine quantiles. This is the metric
-that matters for downstream decisions: an inventory policy needs to know how bad
-the tail is, not just the mean (see ``docs/08-inventory.md``).
+Grades a predictive distribution (nine quantiles) rather than one number per day.
+The quantiles are 0.005, 0.025, 0.165, 0.25, 0.5, 0.75, 0.835, 0.975, 0.995.
 
-The nine M5 quantiles are deliberately asymmetric-tail-heavy::
+Pinball loss for quantile u, actual y, forecast q::
 
-    0.005, 0.025, 0.165, 0.250, 0.500, 0.750, 0.835, 0.975, 0.995
+    L = u * (y - q)        if y >= q      (under-forecast)
+        (1 - u) * (q - y)  if y <  q      (over-forecast)
 
-**Pinball loss** for a quantile *u*, actual *y*, forecast *q*::
+At u=0.5 it is symmetric. At u=0.995 under-forecasting costs about 200x more.
 
-    L = u * (y - q)        if y >= q      (penalty for under-forecasting)
-        (1 - u) * (q - y)  if y <  q      (penalty for over-forecasting)
+Scaled pinball divides by the naive one-step error on the training history. Note
+the scaling uses mean ABSOLUTE first differences, not squared as in RMSSE::
 
-At u = 0.5 this is symmetric (median). At u = 0.995 under-forecasting is
-penalised ~200x more than over-forecasting, which is exactly the asymmetry a
-service-level constraint encodes.
+    SPL_i,u = mean_t pinball_u(y_t, q_t) / mean_t |y_t - y_{t-1}|
 
-**Scaled** pinball loss divides by the naive one-step error on the training
-history - but note the scaling uses **mean absolute** first differences, not
-squared as in RMSSE::
+Then, with the same dollar weights and 12 levels as WRMSSE::
 
-                mean_t  pinball_u(y_t, q_t)  over the 28 horizon days
-    SPL_i,u =   ---------------------------------------------------------
-                mean_t  |y_t - y_{t-1}|      over the training history
+    WSPL = (1/12) * sum_over_levels sum_over_series w_i * mean_over_u(SPL_i,u)
 
-Then, using the same dollar weights and 12 levels as WRMSSE::
-
-    WSPL = (1/12) * sum_over_levels sum_over_series  w_i * mean_over_u( SPL_i,u )
-
-Aggregation caveat
-------------------
-Quantiles are **not additive**: the 0.99 quantile of a store total is not the
-sum of the 0.99 quantiles of its items. So predictions must be supplied per
-level, or generated at each level - never summed up from the bottom and passed
-off as upper-level quantiles. This evaluator sums whatever you give it, so it is
-the caller's job to provide coherent per-level forecasts.
+Quantiles are not additive, so the 0.99 quantile of a store total is not the sum
+of its items' 0.99 quantiles. This evaluator sums whatever it is given, so the
+caller has to supply coherent per-level forecasts.
 """
 from __future__ import annotations
 

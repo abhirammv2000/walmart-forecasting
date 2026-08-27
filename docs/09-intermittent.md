@@ -36,10 +36,10 @@ All three forecast a *flat per-period rate* by separating **how much** sells fro
 
 ## The benchmark ([`src/run_intermittent.py`](../src/run_intermittent.py))
 
-Fit on d1–d1913, forecast d1914–1941, score with WRMSSE; also the mean
+Fit on d1-d1913, forecast d1914-1941, score with WRMSSE; also the mean
 *bottom-level* RMSSE within each demand class.
 
-![Classical intermittent methods score ~1.06–1.09 WRMSSE vs. LightGBM 0.66](img/intermittent_benchmark.png)
+![Classical intermittent methods score ~1.06-1.09 WRMSSE vs. LightGBM 0.66](img/intermittent_benchmark.png)
 
 | method | **WRMSSE** | smooth | intermittent | erratic | lumpy |
 |---|---|---|---|---|---|
@@ -55,13 +55,13 @@ at 0.6401 CV / 0.6475 held-out, documented in [06-results.md](06-results.md); th
 downstream benchmarks use the saved artifact. The gap does not change any
 conclusion here.)
 
-## The insight (this is the interview answer)
+## What this shows
 
-Two things are true at once, and holding both is the point:
+Two things are true at once:
 
 1. **Overall, LightGBM beats the classical methods** (0.66 vs ~1.06 WRMSSE, a
    ~39% gap). Croston/SBA/TSB barely edge out the seasonal-naive benchmark.
-2. **At the bottom single-series level they're nearly tied** (RMSSE within ~2–6%
+2. **At the bottom single-series level they're nearly tied** (RMSSE within ~2-6%
    in every demand class).
 
 Why the huge overall gap but near-parity per series? Because the classical

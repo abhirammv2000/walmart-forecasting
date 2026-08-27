@@ -7,7 +7,7 @@ import boto3
 # --- 1. CONFIGURE YOUR JOB ---
 
 # (REQUIRED) FILL THESE IN WITH YOUR VALUES
-ROLE_ARN = 'arn:aws:iam::314146333022:role/SageMakerExecutionRole' 
+ROLE_ARN = 'arn:aws:iam::314146333022:role/SageMakerExecutionRole'
 S3_BUCKET_NAME = 'm5-walmart-forecast-data'
 ECR_IMAGE_URI = '314146333022.dkr.ecr.us-east-2.amazonaws.com/m5-forecasting-image:latest'
 

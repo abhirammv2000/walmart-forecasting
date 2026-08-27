@@ -1,7 +1,7 @@
 # 03 - Baseline Model
 
 > **Result (multi-fold CV): CV mean WRMSSE = 0.6247** (cv1=0.7028, cv2=0.5465);
-> **held-out final test (d1914–1941) = 0.6569**. Single global LightGBM,
+> **held-out final test (d1914-1941) = 0.6569**. Single global LightGBM,
 > train_start_day=1300. See [docs/04-validation.md](04-validation.md) for the
 > fold design and [docs/experiments.md](experiments.md) for the log.
 >
@@ -107,8 +107,8 @@ Overall **WRMSSE = 0.6567**. Per level:
 | 11 | Item × State                 | 0.855 |
 | 12 | Item × Store (bottom)        | 0.846 |
 
-**Reading the table:** aggregate levels (1–9) score well (~0.54–0.68); the
-hardest levels are the sparse bottom ones (10–12, ~0.85), exactly as expected,
+**Reading the table:** aggregate levels (1-9) score well (~0.54-0.68); the
+hardest levels are the sparse bottom ones (10-12, ~0.85), exactly as expected,
 individual item-store demand is noisy and hard to pin down day-to-day. For
 context, a naive seasonal forecast scores ~1.08 overall, so the baseline is a
 clear, well-rounded improvement.
@@ -124,7 +124,7 @@ In rough order of expected payoff:
 3. **Better price features**, price change vs last week, price rank within
    department, promo detection.
 4. **Per-store or per-category models**, let the global model specialise.
-5. **Recursive features + multi-step**, riskier but unlocks short lags (1–27).
+5. **Recursive features + multi-step**, riskier but unlocks short lags (1-27).
 6. **Tuning & ensembling**, hyperparameter search, seed/feature bagging,
    blending with a statistical model. (Where M5 winners earned their last
    ~0.13.)

@@ -64,7 +64,7 @@ def main(input_path, output_path):
 
     id_cols = ['id', 'item_id', 'dept_id', 'cat_id', 'store_id', 'state_id']
     sales = pd.melt(sales, id_vars=id_cols, var_name='d', value_name='sales')
-    
+
     # Merge with calendar and prices
     logging.info("Merging with calendar and prices...")
     calendar = reduce_mem_usage(calendar)
@@ -94,7 +94,7 @@ def main(input_path, output_path):
 
     # Lag features
     logging.info("Engineering lag features for sales...")
-    lag_days = [28, 29, 30, 31, 32, 33, 34, 35] 
+    lag_days = [28, 29, 30, 31, 32, 33, 34, 35]
     for lag in lag_days:
         sales[f'sales_lag_{lag}'] = sales.groupby(id_cols)['sales'].transform(lambda x: x.shift(lag)).astype(np.float16)
 
@@ -109,11 +109,11 @@ def main(input_path, output_path):
     logging.info("Engineering price features...")
     sales['price_momentum'] = sales['sell_price'] / sales.groupby(['store_id', 'item_id'])['sell_price'].transform('mean')
     sales['price_momentum'] = sales['price_momentum'].astype(np.float16)
-    
+
     # Final memory reduction
     logging.info("Performing final memory reduction...")
     sales = reduce_mem_usage(sales)
-    
+
     # Define features to use
     features = [
         'item_id', 'dept_id', 'cat_id', 'store_id', 'state_id',
@@ -122,15 +122,15 @@ def main(input_path, output_path):
         'snap_CA', 'snap_TX', 'snap_WI',
         'sell_price', 'price_momentum',
     ] + [col for col in sales.columns if 'lag' in col or 'rolling' in col]
-    
+
     logging.info(f"Total features created: {len(features)}")
-    
+
     # Filter data for prediction period
     # We only need the data from day 1914 onwards for prediction
     # Get the integer 'd' back for filtering
     sales['d_int'] = sales['d_int'] = sales['d_int'] = sales['d_int'] = sales['d_int'] = sales['d_int'] = calendar['d'].str[2:].astype(int)
     prediction_data = sales[sales['d_int'] >= 1914].copy()
-    
+
     logging.info("Converting float16 columns to float32 for Parquet compatibility...")
     for col in prediction_data.columns:
         if prediction_data[col].dtype == 'float16':
@@ -147,5 +147,5 @@ if __name__ == '__main__':
     parser.add_argument('--input-path', type=str, default='/opt/ml/processing/input/data', help='Path to raw data.')
     parser.add_argument('--output-path', type=str, default='/opt/ml/processing/output/features', help='Path to save processed features.')
     args = parser.parse_args()
-    
+
     main(args.input_path, args.output_path)

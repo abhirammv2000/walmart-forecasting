@@ -21,12 +21,12 @@ All windows are scored with [WRMSSE](02-metric-wrmsse.md) against the actuals in
 
 | Fold | Train days | Forecast window | Role |
 |------|-----------|-----------------|------|
-| `cv1` | ≤ d_1857 | d_1858 – d_1885 | Dev (steer on it) |
-| `cv2` | ≤ d_1885 | d_1886 – d_1913 | Dev (steer on it) |
-| **`final`** | ≤ d_1913 | d_1914 – d_1941 | **Held-out test** |
+| `cv1` | ≤ d_1857 | d_1858 - d_1885 | Dev (steer on it) |
+| `cv2` | ≤ d_1885 | d_1886 - d_1913 | Dev (steer on it) |
+| **`final`** | ≤ d_1913 | d_1914 - d_1941 | **Held-out test** |
 
 * **CV mean** = mean(cv1, cv2). This is the headline number we optimise.
-* **Final test** (d_1914–1941) is touched **rarely**, only to confirm a
+* **Final test** (d_1914-1941) is touched **rarely**, only to confirm a
   milestone, never to pick between tweaks. Optimising against it would just
   recreate the public-LB overfitting trap on a smaller scale.
 
@@ -36,11 +36,11 @@ They are the most recent labelled 28-day windows, adjacent to the test window, s
 they sit in a similar part of the calendar/season. (A natural future improvement
 is to add windows exactly one year earlier for seasonal alignment.)
 
-### What about d_1942–1969?
+### What about d_1942-1969?
 
 That's the competition's private window. **Its labels are not in this repo**, so
-we cannot score it locally, hence d_1914–1941 is our final test instead. If the
-released M5 evaluation answers are added to `data/`, we can promote d_1942–1969 to
+we cannot score it locally, hence d_1914-1941 is our final test instead. If the
+released M5 evaluation answers are added to `data/`, we can promote d_1942-1969 to
 the true final test.
 
 ## The build-once-slice-many shortcut (and its caveat)

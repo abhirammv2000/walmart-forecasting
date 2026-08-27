@@ -1,41 +1,23 @@
-"""Project 2 - turning a demand *distribution* into a stocking decision.
+"""Turn a demand distribution into a stocking decision.
 
-This is the layer that makes the forecast worth anything. A forecast is not a
-decision; an order quantity is. The bridge is the **newsvendor model**.
+The newsvendor model. For one stocking period, with Cu the cost of being a unit
+short and Co the cost of a unit left over, expected cost is minimised at::
 
-The newsvendor result
----------------------
-For a single stocking period with
+    CR = Cu / (Cu + Co)
+    Q* = F^-1(CR)          a quantile of demand, not the mean
 
-* ``Cu`` = cost of being one unit **short** (lost margin on a missed sale), and
-* ``Co`` = cost of one unit **left over** (holding, markdown, spoilage),
+Two things follow. Whenever Cu != Co the optimum sits in a tail, and in retail
+Cu > Co, so CR > 0.5 and you stock above the point forecast. And you cannot get
+Q* out of a point forecast at all, you need F^-1 from src.quantile.
 
-expected cost is minimised by ordering the quantity that satisfies demand with
-probability equal to the **critical ratio**::
+What is here:
 
-    CR  = Cu / (Cu + Co)
-    Q*  = F^-1(CR)          <- a QUANTILE of the demand distribution
-
-Two consequences drive this whole project:
-
-1. **The optimal order is not the mean forecast.** Whenever Cu != Co the optimum
-   sits in a tail. In retail Cu > Co (losing the sale usually costs more than
-   holding the unit), so CR > 0.5 and you deliberately stock *above* the point
-   forecast. Ordering the mean is only optimal in the knife-edge case Cu == Co.
-2. **You cannot compute Q\\* from a point forecast at all** - you need
-   ``F^-1``, i.e. the quantile forecasts from :mod:`src.quantile`. This is why
-   the uncertainty track exists.
-
-What this module provides
--------------------------
-* :func:`order_up_to_levels` - read Q* off the nine quantiles (interpolating).
-* :func:`simulate` - run a periodic-review inventory policy against the *actual*
-  realised demand, with inventory carrying over day to day, and measure what a
-  supply-chain team actually reports: fill rate, stockout rate, holding cost,
-  shortage cost, total cost.
-* :func:`service_level_curve` - sweep the target service level to trace the
-  cost/service trade-off, so we can check the empirical cost minimum lands where
-  newsvendor theory says it should.
+* order_up_to_levels reads Q* off the nine quantiles, interpolating.
+* simulate runs a periodic-review policy against actual demand with inventory
+  carrying day to day, and reports fill rate, stockout rate, and holding,
+  shortage and total cost.
+* service_level_curve sweeps the target service level to trace the cost/service
+  trade-off.
 """
 from __future__ import annotations
 

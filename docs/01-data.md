@@ -1,6 +1,6 @@
 # 01 - The M5 Dataset
 
-The M5 Forecasting – Accuracy competition asks us to forecast **28 days** of
+The M5 Forecasting - Accuracy competition asks us to forecast **28 days** of
 daily unit sales for Walmart products, then scores the forecast with WRMSSE
 (see [02-metric-wrmsse.md](02-metric-wrmsse.md)).
 
@@ -38,10 +38,10 @@ levels** (total -> state -> store -> category -> department -> item -> item×sto
                                        (public LB)         (private LB)
 ```
 
-* **Validation window** d_1914–1941: labels are public (inside
+* **Validation window** d_1914-1941: labels are public (inside
   `sales_train_evaluation.csv`), so **we score these locally** to measure
   progress. This is our development signal.
-* **Evaluation window** d_1942–1969: labels were never released; we can only
+* **Evaluation window** d_1942-1969: labels were never released; we can only
   produce a submission for them.
 
 ## Wide vs long

@@ -65,11 +65,11 @@ This is the quantitative argument for the distributional forecast:
   quantiles** instead. Which is exactly why the pipeline forecasts nine quantiles
   and feeds `F⁻¹(CR)` to the newsvendor.
 
-**Interview one-liner:** *"Safety stock is the newsvendor under a normal
-assumption, `μ + zσ` is just `F⁻¹` of the service level for a Gaussian. That's
-fine for smooth demand, but retail is zero-inflated and right-skewed, so the
-normal formula under-stocks and misses its service target; I size the buffer from
-the forecast's own quantiles instead."*
+Put shortly: safety stock is the newsvendor under a normal assumption, and
+`μ + zσ` is just `F⁻¹` of the service level for a Gaussian. That is fine for
+smooth demand, but retail is zero-inflated and right-skewed, so the normal
+formula under-stocks and misses its service target. Sizing the buffer from the
+forecast's own quantiles avoids that.
 
 ## Correctness
 

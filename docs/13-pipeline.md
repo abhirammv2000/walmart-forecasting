@@ -50,11 +50,11 @@ python -m src.pipeline --run --from baseline              # resume onward
 | Experiment tracking + model registry | **MLflow** | [`src/tracking.py`](../src/tracking.py), wired into [`src/cv.py`](../src/cv.py) |
 | Input validation | data contracts | [`src/validate.py`](../src/validate.py), [`src/run_validate.py`](../src/run_validate.py) |
 | Drift monitoring | **PSI** (Evidently / SageMaker Model Monitor compatible) | [`src/drift.py`](../src/drift.py), [`src/run_drift.py`](../src/run_drift.py) |
-| Result storage + BI | **S3 → Athena → Streamlit** | [`src/run_report.py`](../src/run_report.py), [`src/storage.py`](../src/storage.py), [`infra/athena/`](../infra/athena/), [`src/dashboard.py`](../src/dashboard.py) |
+| Result storage + BI | **S3 -> Athena -> Streamlit** | [`src/run_report.py`](../src/run_report.py), [`src/storage.py`](../src/storage.py), [`infra/athena/`](../infra/athena/), [`src/dashboard.py`](../src/dashboard.py) |
 | Infrastructure as code | **Terraform** (AWS) | [`infra/terraform/`](../infra/terraform/) |
 | CI | **GitHub Actions** | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
 
-### Serving and BI (pipeline → S3 → Athena → dashboard)
+### Serving and BI (pipeline -> S3 -> Athena -> dashboard)
 
 The reporting stage ([`src/run_report.py`](../src/run_report.py)) publishes the
 result tables (WAPE by level, inventory policy comparison, cost/service curve,
@@ -215,5 +215,5 @@ account:
   shift is significant, non-negative, and zero-inflated demand does not blow up.
 - `tests/test_dag.py` imports the Airflow DAG and asserts it parses, has no cycle,
   and wires the stages in order (skips when Airflow is not installed).
-- `tests/test_config.py` (2) pins the environment overrides and, importantly, that
+- `tests/test_config.py` (2) pins the environment overrides, and that
   defaults are restored so the reload does not leak into the rest of the suite.

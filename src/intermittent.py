@@ -1,32 +1,25 @@
-"""Classical intermittent-demand methods: Croston, SBA, TSB + demand classification.
+"""Croston, SBA and TSB, plus demand classification.
 
-Most M5 bottom-level series are **intermittent** - lots of zeros, sporadic
-spikes. The standard tools for this are not ML; they are the Croston family,
-which forecast by separating *how much* sells from *how often*. They matter for
-two reasons in a retail interview:
+Most M5 bottom-level series are intermittent, meaning lots of zeros and sporadic
+spikes. The standard tools for that are the Croston family, which forecast by
+separating how much sells from how often. They are the robust default when
+demand is genuinely intermittent with no seasonality, no covariates and little
+history, which is not quite the M5 case.
 
-1. They are the right, robust default for genuinely intermittent / spare-parts
-   demand (no seasonality, no covariates, little history).
-2. Knowing them - and knowing *when a feature-rich gradient booster beats them*
-   (when there IS seasonality and covariates, as in M5) - is exactly the
-   judgement interviewers probe.
+Methods:
 
-Methods
--------
-* **Croston (1972)** - SES on the non-zero demand sizes and on the intervals
-  between them, separately; forecast = size / interval.
-* **SBA (Syntetos-Boylan Approximation)** - Croston is known to be biased; SBA
-  multiplies by ``(1 - alpha/2)`` to debias. The recommended default in practice.
-* **TSB (Teunter-Syntetos-Babai, 2011)** - updates the demand *probability*
-  every period (not the interval), so it can decay a SKU toward zero when it
-  stops selling - the right choice for obsolescence / end-of-life.
+* Croston (1972). SES on the non-zero demand sizes and on the intervals between
+  them, separately. Forecast = size / interval.
+* SBA (Syntetos-Boylan approximation). Croston is biased, so SBA multiplies by
+  (1 - alpha/2) to correct it. The usual recommended default.
+* TSB (Teunter-Syntetos-Babai, 2011). Updates the demand probability every
+  period rather than the interval, so it can decay a SKU toward zero once it
+  stops selling. The right choice for obsolescence.
 
-Demand classification (Syntetos-Boylan-Croston)
------------------------------------------------
-``ADI`` = average inter-demand interval, ``CV2`` = squared coefficient of
-variation of non-zero sizes. The (ADI, CV2) plane splits demand into
-*smooth / intermittent / erratic / lumpy*, which tells you which method to reach
-for. Cutoffs: ADI = 1.32, CV2 = 0.49.
+Classification follows Syntetos-Boylan-Croston: ADI is the average inter-demand
+interval and CV2 the squared coefficient of variation of non-zero sizes. The
+(ADI, CV2) plane splits demand into smooth, intermittent, erratic and lumpy,
+which suggests which method to reach for. Cutoffs are ADI 1.32 and CV2 0.49.
 """
 from __future__ import annotations
 

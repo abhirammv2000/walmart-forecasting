@@ -4,7 +4,7 @@
 
 | | WRMSSE |
 |---|---|
-| **Held-out final test (d1914–1941)**, never used for any decision | **0.6475** |
+| **Held-out final test (d1914-1941)**, never used for any decision | **0.6475** |
 | 3-fold rolling-origin CV mean (steering metric) | 0.6401 |
 | Seasonal-naive reference (28-day mean) | ~1.08 |
 | Last-day-naive reference | ~1.46 |
@@ -20,7 +20,7 @@ demand did we get wrong," and unlike MAPE it is defined on zero-heavy demand.
 WAPE depends heavily on the aggregation level (errors cancel as you sum across
 series), so it is reported at every level rather than as a single number. From
 [`src/wape.py`](../src/wape.py) on the `train_start_day=1300` model
-(WRMSSE 0.6508), held-out window d1914–1941:
+(WRMSSE 0.6508), held-out window d1914-1941:
 
 | level | model WAPE | seasonal-naive | vs seasonal-naive | vs 28-day mean |
 |---|---:|---:|---:|---:|
@@ -45,7 +45,7 @@ python -m src.cv --name best --desc "best config" \
 
 ## Why the final-test number is the one that counts
 
-d1914–1941 was frozen from the start: no feature, hyperparameter, or history
+d1914-1941 was frozen from the start: no feature, hyperparameter, or history
 decision was ever made by looking at it. It was scored exactly once, at the end.
 
 The most reassuring result is that **CV mean (0.6401) and the held-out test
@@ -60,7 +60,7 @@ the classic M5 failure mode.
 | Baseline (train_start=1300) | 0.6740 | |
 | + more history (700) | 0.6466 | biggest single win |
 | + near-full history (300) | 0.6371->0.6401 | current best (see noise below) |
-| Feature groups (rolling/price/calendar) | 0.647–0.650 | **no measurable gain, shelved** |
+| Feature groups (rolling/price/calendar) | 0.647-0.650 | **no measurable gain, shelved** |
 
 ## The measurement-noise finding (important)
 
@@ -80,7 +80,7 @@ Two consequences we now act on:
 
 1. **Per-fold noise is ~±0.01; the 3-fold mean is ~±0.003.** Averaging folds
    buys real stability, more justification for multi-fold CV.
-2. **Several Milestone-B feature deltas (0.001–0.004) were inside the noise
+2. **Several Milestone-B feature deltas (0.001-0.004) were inside the noise
    floor.** We can honestly say those features showed *no measurable gain*, but
    *not* that they were harmful. Claiming otherwise would be reading noise.
 
@@ -96,14 +96,14 @@ the noise floor, prefer multi-seed averaging over a single run.
 * Feature engineering beyond the base set produced no measurable gain, which
   suggests the base lags/rolling already capture most of the signal available to
   a single global model at this capacity.
-* **This is the point forecast only.** M5's uncertainty track (9 quantiles,
+* **Point forecast only.** M5's uncertainty track (9 quantiles,
   weighted scaled pinball loss) is a separate deliverable, and it is the
   prerequisite for the inventory work. See `docs/07-uncertainty.md`.
 
 ## Competition submission
 
 `outputs/submissions/submission_best_evaluation.csv` is the forecast for the
-private window **d1942–1969**, produced by retraining the best point config
+private window **d1942-1969**, produced by retraining the best point config
 (`train_start=300`) on all data through d1941:
 
 ```bash
@@ -113,13 +113,13 @@ python -m src.baseline --mode evaluation --train-start-day 300 --tag best
 30,490 rows in Kaggle `F1..F28` format, all `_evaluation` ids, non-negative. This
 is the half of the competition that was never scoreable locally (labels never
 released). A full Kaggle upload would also include the 30,490 `_validation` rows
-(d1914–1941), whose labels are now public and which we score directly instead.
+(d1914-1941), whose labels are now public and which we score directly instead.
 
 ## Correctness guarantees
 
 Not just asserted, tested (`tests/`, all passing):
-* perfect forecast ⇒ WRMSSE exactly 0; naive baselines reproduce known magnitudes
+* perfect forecast => WRMSSE exactly 0; naive baselines reproduce known magnitudes
 * the score is always finite (regression test for a zero-scale divide-by-zero)
 * **leakage test:** rebuilding features with all future actuals erased leaves the
-  forecast-window features byte-identical ⇒ no feature sees the future, and the
+  forecast-window features byte-identical => no feature sees the future, and the
   build-once-slice-many cache is valid

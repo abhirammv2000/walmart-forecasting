@@ -311,7 +311,7 @@ def reconciliation_benchmark(csv: Path = config.OUTPUT_DIR / "reconciliation_ben
     x = np.arange(len(df))
     ax.bar(x, df["overall"], color=colors, width=0.62)
     for xi, (m, v) in zip(x, df["overall"].items()):
-        tag = "" if bool(df.loc[m, "coherent"]) else "  ✗ incoherent"
+        tag = "" if bool(df.loc[m, "coherent"]) else "  no incoherent"
         ax.text(xi, v, f"{v:.2f}", ha="center", va="bottom",
                 fontsize=10, fontweight="bold", color=INK)
         if tag:

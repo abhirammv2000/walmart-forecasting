@@ -1,7 +1,7 @@
 """Tests for the environment-overridable configuration.
 
 A scheduled deployment sets paths and run parameters by environment variable
-rather than editing code. These assert the overrides take effect and, crucially,
+rather than editing code. These assert the overrides take effect, and that
 that defaults are restored afterward so the reload cannot leak tmp paths into the
 rest of the suite.
 """

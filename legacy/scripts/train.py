@@ -105,7 +105,7 @@ def feature_engineering(input_path):
         for window in [7, 14, 28]:
             sales[f'rolling_mean_l{lag}_w{window}'] = sales.groupby(id_cols)[f'sales_lag_{lag}'].transform(lambda x: x.rolling(window).mean()).astype(np.float16)
             sales[f'rolling_std_l{lag}_w{window}'] = sales.groupby(id_cols)[f'sales_lag_{lag}'].transform(lambda x: x.rolling(window).std()).astype(np.float16)
-    
+
     logging.info("Engineering price features...")
     sales['price_momentum'] = sales['sell_price'] / sales.groupby(['store_id', 'item_id'])['sell_price'].transform('mean')
     sales['price_momentum'] = sales['price_momentum'].astype(np.float16)
@@ -127,7 +127,7 @@ def main(input_path, model_output_path):
         'sell_price', 'price_momentum'
     ] + [col for col in df.columns if 'lag' in col or 'rolling' in col]
 
-    categorical_features = ['item_id', 'dept_id', 'cat_id', 'store_id', 'state_id', 
+    categorical_features = ['item_id', 'dept_id', 'cat_id', 'store_id', 'state_id',
                             'event_name_1', 'event_type_1', 'event_name_2', 'event_type_2']
 
     logging.info(f"Using {len(features)} features for training.")
@@ -155,17 +155,17 @@ def main(input_path, model_output_path):
     # --- Direct Training Loop ---
     for i in range(1, 29):
         logging.info(f"--- Training Model for F{i} ---")
-        
+
         # The target variable is the sales 'i' days in the future
         df['target'] = df.groupby(['id'])['sales'].transform(lambda x: x.shift(-i))
-        
+
         # Remove rows where the target is NaN (i.e., the last few days of the dataset)
         train_df = df.dropna(subset=['target'])
-        
+
         # Create train and validation sets
         X_train = train_df[train_df['d_int'] < VALID_START_DAY][features]
         y_train = train_df[train_df['d_int'] < VALID_START_DAY]['target']
-        
+
         X_valid = train_df[train_df['d_int'] >= VALID_START_DAY][features]
         y_valid = train_df[train_df['d_int'] >= VALID_START_DAY]['target']
 
