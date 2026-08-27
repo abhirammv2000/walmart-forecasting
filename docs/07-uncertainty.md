@@ -1,9 +1,9 @@
 # 07 - Uncertainty: Forecasting the Distribution
 
-> A point forecast says "we'll sell about 4." An inventory system needs "there's
-> a 5% chance we sell more than 11." Those are different questions, and only the
-> second one lets you choose a stock level. This is the deliverable that
-> Project 2 (inventory) consumes.
+A point forecast says "we'll sell about 4." An inventory system needs "there's
+a 5% chance we sell more than 11." Those are different questions, and only the
+second one lets you choose a stock level. This is the deliverable Project 2
+(inventory) consumes.
 
 ## Why this exists
 

@@ -1,8 +1,8 @@
 # 04 - Validation Strategy
 
-> "You can't improve what you don't measure", and in forecasting you can't even
-> *trust* a single measurement. This is how we measure so that improvements are
-> real and not noise.
+You can't improve what you don't measure, and in forecasting you can't even
+trust a single measurement. This is how we measure so that improvements are
+real and not noise.
 
 ## The trap we're avoiding
 

@@ -1,8 +1,8 @@
 # 08 - Inventory: From Forecast to Decision
 
-> A forecast is not a decision. Nobody ships a WRMSSE. The question a retailer
-> actually asks is **"how many units do I put on the shelf?"**, and answering it
-> is what makes the forecasting work worth doing.
+A forecast is not a decision. Nobody ships a WRMSSE. The question a retailer
+actually asks is "how many units do I put on the shelf?", and answering it is
+what makes the forecasting work worth doing.
 
 This is the layer that consumes the [quantile forecasts](07-uncertainty.md) and
 turns them into stocking decisions, then measures those decisions in money and

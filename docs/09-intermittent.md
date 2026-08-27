@@ -1,8 +1,8 @@
 # 09 - Intermittent Demand: Croston, SBA, TSB (and when they win)
 
-> "Do you know Croston/TSB?" is a standard retail-forecasting screen. The better
-> question, the one this page answers, is *when* those classical methods are the
-> right tool, and *why* a feature-based gradient booster beats them here.
+Croston and TSB are a standard retail-forecasting screen. The question this page
+answers is when those classical methods are the right tool, and why a
+feature-based gradient booster beats them here.
 
 ## Why this matters on M5
 

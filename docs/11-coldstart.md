@@ -1,10 +1,9 @@
 # 11 - New-Product / Cold-Start Forecasting
 
-> A brand-new SKU has **no sales history**, so every lag, rolling-mean, and
-> "days since last sale" feature the main model relies on is undefined. You can't
-> forecast a product from its past when it has no past. You forecast it the way a
-> buyer does: from **analogs**. Handling this well is the line between someone who
-> understands the retail business and someone who only knows time series.
+A brand-new SKU has no sales history, so every lag, rolling-mean, and "days
+since last sale" feature the main model relies on is undefined. You can't
+forecast a product from its past when it has no past, so you forecast it the
+way a buyer does: from analogs.
 
 ## The method ([`src/coldstart.py`](../src/coldstart.py))
 

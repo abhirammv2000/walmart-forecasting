@@ -4,7 +4,7 @@ This documents every feature in the model, why it exists, and the correctness
 rules that keep it leak-free. Features are grouped so each group can be toggled
 and measured independently on CV (`--features roll_ext,price_ext,...`).
 
-## The one rule that governs everything: what is known at forecast time?
+## What is known at forecast time?
 
 To forecast day *d* we may only use information a real forecaster would have on
 d_1913 (the last training day). Two kinds of inputs qualify:

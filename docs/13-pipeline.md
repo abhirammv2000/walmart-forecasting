@@ -1,15 +1,12 @@
 # 13 - Batch Pipeline, MLOps Stack, and Deployment
 
-> A model that runs from a laptop notebook is a result. A model a business
-> depends on is a scheduled job that validates its own inputs, versions every
-> model it trains, fails loudly on the right line, and leaves a record of every
-> run. This is the layer that turns the forecasting and inventory code into a
-> production batch pipeline.
-
-The stack here follows what 2026 ML and data-science job descriptions actually
-ask for: containerized stages, an orchestrator, an experiment-tracking and
-model-registry service, infrastructure as code, CI, and drift monitoring. Each
-piece below names the tool and shows where it lives in the repo.
+A model that runs from a laptop notebook is a result. A model a business
+depends on is a scheduled job that validates its own inputs, versions every
+model it trains, fails loudly on the right line, and leaves a record of every
+run. This is the layer that turns the forecasting and inventory code into a
+batch pipeline: containerized stages, an orchestrator, experiment tracking and
+a model registry, infrastructure as code, CI, and drift monitoring. Each piece
+below names the tool and shows where it lives in the repo.
 
 ## The pipeline
 

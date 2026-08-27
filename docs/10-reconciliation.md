@@ -1,10 +1,10 @@
 # 10 - Hierarchical Reconciliation
 
-> Forecasts made independently at each level of a hierarchy don't add up: the
-> item forecasts don't sum to the department forecast, which doesn't sum to the
-> total. Finance plans off the top, replenishment off the bottom, and they
-> disagree. **Reconciliation** forces coherence, and done right, it also
-> *improves accuracy* by borrowing strength across levels.
+Forecasts made independently at each level of a hierarchy don't add up: the
+item forecasts don't sum to the department forecast, which doesn't sum to the
+total. Finance plans off the top, replenishment off the bottom, and they
+disagree. Reconciliation forces coherence, and done right it also improves
+accuracy by borrowing strength across levels.
 
 ## The setup
 

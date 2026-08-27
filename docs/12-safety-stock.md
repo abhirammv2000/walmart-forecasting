@@ -1,9 +1,9 @@
 # 12 - Safety Stock, Reorder Points, and the Newsvendor Link
 
-> "Safety stock" is the number every planner actually works with. This closes the
-> loop: the classical `μ + z·σ` safety-stock formula **is** the newsvendor order,
-> under a normal-demand assumption, and showing exactly where that assumption
-> breaks is the quantitative case for forecasting the whole distribution.
+"Safety stock" is the number every planner actually works with. This closes the
+loop: the classical `μ + z·σ` safety-stock formula is the newsvendor order under a
+normal-demand assumption, and showing exactly where that assumption breaks is
+the quantitative case for forecasting the whole distribution.
 
 ## The classical formulas ([`src/safety_stock.py`](../src/safety_stock.py))
 
@@ -20,7 +20,7 @@ The `√(L + R)` is the **protection interval**: stock must cover demand variabi
 over the whole window until the next order lands, and variance adds over
 independent days.
 
-## The link to the newsvendor (this is the "aha")
+## The link to the newsvendor
 
 Order-up-to `S = μ + z·σ` is just the **demand quantile at probability `Φ(z)`,
 if demand is normal.** Set the service level to the newsvendor critical ratio
@@ -53,23 +53,15 @@ allows negative demand), so `μ + z·σ` sits below the true 91st percentile. Th
 **empirical quantile** reads the buffer straight off the forecast distribution and
 lands on target.
 
-## The takeaway (and why it justifies the whole project)
+## The takeaway
 
-This is the quantitative argument for the distributional forecast:
-
-- Safety stock is fine, standard, and interpretable, **when demand is roughly
-  normal** (fast-moving, smooth items). Then `μ + z·σ` and `F⁻¹(CR)` agree.
-- For **intermittent / lumpy** demand, 95% of this catalogue (see
-  [09-intermittent.md](09-intermittent.md)), the normal approximation is
-  mis-calibrated, and you should size the buffer from the **actual demand
-  quantiles** instead. Which is exactly why the pipeline forecasts nine quantiles
-  and feeds `F⁻¹(CR)` to the newsvendor.
-
-Put shortly: safety stock is the newsvendor under a normal assumption, and
-`μ + zσ` is just `F⁻¹` of the service level for a Gaussian. That is fine for
-smooth demand, but retail is zero-inflated and right-skewed, so the normal
-formula under-stocks and misses its service target. Sizing the buffer from the
-forecast's own quantiles avoids that.
+Safety stock is fine, standard, and interpretable when demand is roughly normal
+(fast-moving, smooth items) - then `μ + z·σ` and `F⁻¹(CR)` agree. For
+intermittent or lumpy demand, 95% of this catalogue (see
+[09-intermittent.md](09-intermittent.md)), the normal approximation is
+mis-calibrated, and the buffer should come from the actual demand quantiles
+instead, which is why the pipeline forecasts nine quantiles and feeds `F⁻¹(CR)`
+to the newsvendor.
 
 ## Correctness
 
