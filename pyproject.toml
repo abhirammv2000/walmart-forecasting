@@ -13,6 +13,7 @@ license = { file = "LICENSE" }
 # Run from the repo root; the tests import the top-level `src` package.
 addopts = "-q"
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 88

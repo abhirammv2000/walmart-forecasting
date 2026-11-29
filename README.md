@@ -11,7 +11,7 @@ The project is in two halves:
 2. Inventory / replenishment: a newsvendor policy on top of those quantiles,
    simulated against actuals, reporting fill rate and cost.
 
-Everything is measured on a frozen held-out window and covered by 94 tests,
+Everything is measured on a frozen held-out window and covered by 108 tests,
 including a leakage test that checks no feature can see the future.
 
 ## Results at a glance
@@ -182,7 +182,7 @@ Additional supply-chain methods, each with its own module, tests, and benchmark:
 
 Pinned dependencies (an unpinned `>=` silently changed a result mid-project),
 `deterministic=True` after measuring +/-0.01 run-to-run noise, a feature cache, an
-experiment ledger, and 94 tests covering the metrics, the economics, and the
+experiment ledger, and 108 tests covering the metrics, the economics, and the
 no-leakage guarantee.
 
 Large training runs were executed on GCP (`e2-highmem` / `n2-highmem` VMs, driven
@@ -235,7 +235,7 @@ numbers by about 1.4% without changing any conclusion.
 
 * Modeling: Python, LightGBM (Tweedie), XGBoost (multi-quantile), pandas, numpy,
   scipy.
-* Validation and testing: rolling-origin CV, pytest (94 tests including leakage).
+* Validation and testing: rolling-origin CV, pytest (108 tests including leakage).
 * MLOps: Docker, Apache Airflow (MWAA), MLflow (tracking + model registry),
   Terraform, GitHub Actions CI, PSI drift monitoring.
 * AWS: ECR, S3, IAM, CloudWatch, SNS (provisioned in `infra/terraform/`);
@@ -249,7 +249,7 @@ src/         data, features, cache, metrics (WRMSSE + WSPL), CV harness,
              quantile forecasting, newsvendor inventory sim, intermittent,
              reconciliation, cold-start, safety stock, plots, baseline/submission,
              input validation, MLflow tracking, drift, and the pipeline runner
-tests/       94 tests: metrics, economics, leakage, the retail-depth modules,
+tests/       108 tests: metrics, economics, leakage, the retail-depth modules,
              data-contract validation, pipeline runner, tracking, drift, DAG
 docs/        01-data through 13-pipeline, experiment logs, img/
 airflow/     Airflow DAG for the batch pipeline + local docker-compose
@@ -265,7 +265,7 @@ Makefile     make install | test | lint | figures | validate | pipeline
 
 ```bash
 pip install -r requirements.txt          # place the M5 CSVs in data/ (see docs/01-data.md)
-PYTHONPATH=. pytest tests/ -q            # 94 tests
+PYTHONPATH=. pytest tests/ -q            # 108 tests
 
 # Batch pipeline: validate inputs, forecast, decide (print the plan, or --run)
 python -m src.pipeline --mode validation           # see docs/13-pipeline.md
