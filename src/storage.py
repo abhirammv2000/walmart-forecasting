@@ -57,9 +57,7 @@ def join(root: str, *parts: str) -> str:
     return str(Path(root, *parts))
 
 
-# --------------------------------------------------------------------------- #
 # File-level operations (work on either backend)
-# --------------------------------------------------------------------------- #
 def exists(uri: str) -> bool:
     if _is_s3(uri):
         import botocore.exceptions
@@ -97,9 +95,7 @@ def download_file(uri: str, local_path: str) -> str:
     return str(dst)
 
 
-# --------------------------------------------------------------------------- #
 # DataFrame convenience (parquet round-trips through a temp file for S3)
-# --------------------------------------------------------------------------- #
 def write_parquet(df, uri: str) -> str:
     """Write a DataFrame to parquet at ``uri`` (local or S3)."""
     if _is_s3(uri):

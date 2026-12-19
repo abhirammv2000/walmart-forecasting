@@ -20,9 +20,7 @@ from src.validate import (
 )
 
 
-# --------------------------------------------------------------------------- #
 # Fixtures: minimal but contract-valid frames
-# --------------------------------------------------------------------------- #
 def _sales_wide(last_day: int = 5) -> pd.DataFrame:
     """One series per store, days d_1..d_last_day, all zeros."""
     rows = []
@@ -63,18 +61,14 @@ def _prices() -> pd.DataFrame:
     })
 
 
-# --------------------------------------------------------------------------- #
 # Happy path
-# --------------------------------------------------------------------------- #
 def test_valid_frames_pass():
     validate_sales_wide(_sales_wide(5), expect_last_day=5)
     validate_calendar(_calendar(5), min_last_day=5)
     validate_prices(_prices())
 
 
-# --------------------------------------------------------------------------- #
 # Sales contract
-# --------------------------------------------------------------------------- #
 def test_empty_sales_rejected():
     with pytest.raises(DataContractError, match="empty"):
         validate_sales_wide(_sales_wide(5).iloc[0:0])
@@ -118,9 +112,7 @@ def test_wrong_last_day_rejected():
         validate_sales_wide(_sales_wide(5), expect_last_day=1941)
 
 
-# --------------------------------------------------------------------------- #
 # Calendar contract
-# --------------------------------------------------------------------------- #
 def test_calendar_too_short_rejected():
     with pytest.raises(DataContractError, match="at least"):
         validate_calendar(_calendar(5), min_last_day=10)
@@ -132,9 +124,7 @@ def test_calendar_missing_snap_rejected():
         validate_calendar(bad)
 
 
-# --------------------------------------------------------------------------- #
 # Prices contract
-# --------------------------------------------------------------------------- #
 def test_non_positive_price_rejected():
     bad = _prices()
     bad.loc[0, "sell_price"] = 0.0
@@ -142,9 +132,7 @@ def test_non_positive_price_rejected():
         validate_prices(bad)
 
 
-# --------------------------------------------------------------------------- #
 # Empty-fold guard (the headline)
-# --------------------------------------------------------------------------- #
 def test_empty_train_slice_names_the_fold():
     with pytest.raises(DataContractError, match="cv1.*training slice is empty"):
         validate_train_slice(0, 100, fold="cv1", train_start_day=1830,

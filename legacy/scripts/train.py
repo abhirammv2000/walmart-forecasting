@@ -9,7 +9,7 @@ import lightgbm as lgb
 import gc
 from sklearn.preprocessing import LabelEncoder
 
-# --- Global Configuration ---
+# Global Configuration
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 # M5 competition training data ends on day 1913
 TRAIN_END_DAY = 1913
@@ -63,13 +63,13 @@ def feature_engineering(input_path):
     id_cols = ['id', 'item_id', 'dept_id', 'cat_id', 'store_id', 'state_id']
     sales = pd.melt(sales, id_vars=id_cols, var_name='d', value_name='sales')
 
-    # --- START OF FIX ---
+    # START OF FIX
     # Create d_int in sales for initial filtering only
     sales['d_int'] = sales['d'].str[2:].astype(int)
     sales = sales[sales['d_int'] <= TRAIN_END_DAY]
     # Drop the temporary d_int column from sales before merging to avoid a column name clash
     sales.drop(columns=['d_int'], inplace=True)
-    # --- END OF FIX ---
+    # END OF FIX
 
     logging.info("Merging with calendar and prices...")
     calendar['d_int'] = calendar['d'].str[2:].astype(int)
@@ -152,7 +152,7 @@ def main(input_path, model_output_path):
         'n_jobs': -1,
     }
 
-    # --- Direct Training Loop ---
+    # Direct Training Loop
     for i in range(1, 29):
         logging.info(f"--- Training Model for F{i} ---")
 
@@ -201,7 +201,7 @@ if __name__ == '__main__':
     parser.add_argument('--input-path', type=str, default='/opt/ml/input/data/data', help='Path to raw data.')
     parser.add_argument('--model-output-path', type=str, default='/opt/ml/model', help='Path to save trained models.')
 
-    # --- THIS IS THE FIX ---
+    # THIS IS THE FIX
     # Use parse_known_args() to ignore extra arguments passed by SageMaker
     args, unknown = parser.parse_known_args()
 

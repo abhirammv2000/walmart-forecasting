@@ -11,9 +11,7 @@ import pytest
 from src import intermittent as it
 
 
-# --------------------------------------------------------------------------- #
 # Croston / SBA
-# --------------------------------------------------------------------------- #
 def test_all_zero_history_forecasts_zero():
     assert it.croston(np.zeros(50)) == 0.0
     assert it.tsb(np.zeros(50)) == 0.0
@@ -52,9 +50,7 @@ def test_croston_forecast_is_nonnegative_and_finite():
         assert np.isfinite(r) and r >= 0
 
 
-# --------------------------------------------------------------------------- #
-# TSB - the obsolescence property
-# --------------------------------------------------------------------------- #
+# TSB: the obsolescence property
 def test_tsb_decays_toward_zero_after_demand_stops():
     """A SKU that sold, then went dead, should get a lower TSB rate than one
     still selling - because TSB decays the demand probability every period."""
@@ -64,9 +60,7 @@ def test_tsb_decays_toward_zero_after_demand_stops():
     assert it.tsb(went_dead) < it.tsb(still_selling)
 
 
-# --------------------------------------------------------------------------- #
 # Classification
-# --------------------------------------------------------------------------- #
 def test_classification_quadrants():
     # Smooth: frequent, low variability.
     assert it.classify(np.full(100, 5.0)) == "smooth"

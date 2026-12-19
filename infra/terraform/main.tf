@@ -9,9 +9,7 @@ locals {
   name_prefix = "${var.project}-${var.environment}"
 }
 
-# --------------------------------------------------------------------------- #
 # Object storage: raw data in, versioned artifacts out
-# --------------------------------------------------------------------------- #
 resource "aws_s3_bucket" "data" {
   bucket = "${local.name_prefix}-data-${data.aws_caller_identity.current.account_id}"
 }
@@ -63,9 +61,7 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
   restrict_public_buckets = true
 }
 
-# --------------------------------------------------------------------------- #
 # Container registry for the one stage image
-# --------------------------------------------------------------------------- #
 resource "aws_ecr_repository" "pipeline" {
   name                 = var.project
   image_tag_mutability = "IMMUTABLE" # tags pinned to a git sha, never overwritten
@@ -92,9 +88,7 @@ resource "aws_ecr_lifecycle_policy" "pipeline" {
   })
 }
 
-# --------------------------------------------------------------------------- #
 # Observability: one log group, one failure-alert topic
-# --------------------------------------------------------------------------- #
 resource "aws_cloudwatch_log_group" "pipeline" {
   name              = "/${var.project}/${var.environment}/pipeline"
   retention_in_days = var.log_retention_days
@@ -111,9 +105,7 @@ resource "aws_sns_topic_subscription" "email" {
   endpoint  = var.alert_email
 }
 
-# --------------------------------------------------------------------------- #
 # Execution role the stage containers assume (ECS/Fargate or Batch tasks)
-# --------------------------------------------------------------------------- #
 data "aws_iam_policy_document" "task_assume" {
   statement {
     actions = ["sts:AssumeRole"]

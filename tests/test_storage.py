@@ -14,9 +14,7 @@ import pytest
 from src import storage
 
 
-# --------------------------------------------------------------------------- #
 # URI handling
-# --------------------------------------------------------------------------- #
 def test_split_s3_parses_bucket_and_key():
     assert storage.split_s3("s3://my-bucket/a/b/c.parquet") == ("my-bucket", "a/b/c.parquet")
     assert storage.split_s3("s3://only-bucket") == ("only-bucket", "")
@@ -38,9 +36,7 @@ def test_join_local_uses_path_semantics(tmp_path):
     assert "sub" in joined
 
 
-# --------------------------------------------------------------------------- #
 # Local backend round-trips
-# --------------------------------------------------------------------------- #
 def test_upload_download_local(tmp_path):
     src = tmp_path / "src.txt"
     src.write_text("hello")

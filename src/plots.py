@@ -68,9 +68,7 @@ def _save(fig, name: str) -> Path:
     return out
 
 
-# --------------------------------------------------------------------------- #
-# 1. Cost vs service level - the "there is an optimum" chart
-# --------------------------------------------------------------------------- #
+# Cost vs service level: the "there is an optimum" chart
 def cost_service_curve(curve_csv: Path = config.OUTPUT_DIR / "inventory_service_curve.csv"):
     df = pd.read_csv(curve_csv).sort_values("service_level")
     x, y = df["service_level"].to_numpy(), df["total_cost"].to_numpy()
@@ -95,9 +93,7 @@ def cost_service_curve(curve_csv: Path = config.OUTPUT_DIR / "inventory_service_
     return _save(fig, "cost_service_curve.png")
 
 
-# --------------------------------------------------------------------------- #
-# 2. Newsvendor vs ordering the mean - the headline business result
-# --------------------------------------------------------------------------- #
+# Newsvendor vs ordering the mean: the headline business result
 def policy_comparison(cmp_csv: Path = config.OUTPUT_DIR / "inventory_policy_comparison.csv"):
     df = pd.read_csv(cmp_csv)
 
@@ -156,9 +152,7 @@ def policy_comparison(cmp_csv: Path = config.OUTPUT_DIR / "inventory_policy_comp
     return _save(fig, "policy_comparison.png")
 
 
-# --------------------------------------------------------------------------- #
-# 3. Forecast vs actuals at the aggregate level
-# --------------------------------------------------------------------------- #
+# Forecast vs actuals at the aggregate level
 def forecast_vs_actual(pred_csv: Path = config.PREDICTION_DIR / "baseline_validation.csv"):
     valid_cols = [f"d_{d}" for d in range(1914, 1942)]
     pred = pd.read_csv(pred_csv)
@@ -183,9 +177,7 @@ def forecast_vs_actual(pred_csv: Path = config.PREDICTION_DIR / "baseline_valida
     return _save(fig, "forecast_vs_actual.png")
 
 
-# --------------------------------------------------------------------------- #
-# 4. Quantile fan - the distribution, not a point
-# --------------------------------------------------------------------------- #
+# Quantile fan: the distribution, not a point
 def quantile_fan(quant_parquet: Path = config.PREDICTION_DIR / "quantiles_q_trained_final.parquet"):
     q = pd.read_parquet(quant_parquet)
     valid_cols = [f"d_{d}" for d in range(1914, 1942)]
@@ -221,9 +213,7 @@ def quantile_fan(quant_parquet: Path = config.PREDICTION_DIR / "quantiles_q_trai
     return _save(fig, "quantile_fan.png")
 
 
-# --------------------------------------------------------------------------- #
-# 5. Feature importance
-# --------------------------------------------------------------------------- #
+# Feature importance
 def feature_importance(model_txt: Path = config.MODEL_DIR / "baseline_validation.txt",
                        top_n: int = 15):
     import lightgbm as lgb
@@ -245,9 +235,7 @@ def feature_importance(model_txt: Path = config.MODEL_DIR / "baseline_validation
     return _save(fig, "feature_importance.png")
 
 
-# --------------------------------------------------------------------------- #
-# 6. Demand intermittency - why this problem is hard
-# --------------------------------------------------------------------------- #
+# Demand intermittency: why this problem is hard
 def demand_intermittency():
     """Distribution of the zero-sales-day fraction across the 30,490 series."""
     sales = pd.read_csv(config.SALES_EVALUATION_CSV)
@@ -268,9 +256,7 @@ def demand_intermittency():
     return _save(fig, "demand_intermittency.png")
 
 
-# --------------------------------------------------------------------------- #
-# 7. Classical intermittent methods vs the ML model
-# --------------------------------------------------------------------------- #
+# Classical intermittent methods vs the ML model
 def intermittent_benchmark(csv: Path = config.OUTPUT_DIR / "intermittent_benchmark.csv"):
     df = pd.read_csv(csv).set_index("method")
     order = ["seasonal_naive", "croston", "sba", "tsb", "lightgbm"]
@@ -295,9 +281,7 @@ def intermittent_benchmark(csv: Path = config.OUTPUT_DIR / "intermittent_benchma
     return _save(fig, "intermittent_benchmark.png")
 
 
-# --------------------------------------------------------------------------- #
-# 8. Hierarchical reconciliation
-# --------------------------------------------------------------------------- #
+# Hierarchical reconciliation
 def reconciliation_benchmark(csv: Path = config.OUTPUT_DIR / "reconciliation_benchmark.csv"):
     df = pd.read_csv(csv).set_index("method")
     order = ["base (unreconciled)", "ols", "wls_struct", "bottom_up", "mint_shrink"]
@@ -326,9 +310,7 @@ def reconciliation_benchmark(csv: Path = config.OUTPUT_DIR / "reconciliation_ben
     return _save(fig, "reconciliation_benchmark.png")
 
 
-# --------------------------------------------------------------------------- #
-# 9. Cold-start / new-product forecasting
-# --------------------------------------------------------------------------- #
+# Cold-start / new-product forecasting
 def coldstart_benchmark(csv: Path = config.OUTPUT_DIR / "coldstart_benchmark.csv"):
     df = pd.read_csv(csv).set_index("method")
     order = ["global weekday profile", "analog (dept x store)",
@@ -356,9 +338,7 @@ def coldstart_benchmark(csv: Path = config.OUTPUT_DIR / "coldstart_benchmark.csv
     return _save(fig, "coldstart_benchmark.png")
 
 
-# --------------------------------------------------------------------------- #
-# 10. Safety stock (normal approximation) vs the empirical quantile
-# --------------------------------------------------------------------------- #
+# Safety stock (normal approximation) vs the empirical quantile
 def safety_stock_benchmark(csv: Path = config.OUTPUT_DIR / "safety_stock_benchmark.csv"):
     df = pd.read_csv(csv).set_index("method")
     target = float(df["target_SL"].iloc[0]) * 100

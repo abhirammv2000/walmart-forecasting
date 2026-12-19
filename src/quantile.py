@@ -63,9 +63,7 @@ class QuantileModel:
         return np.sort(raw, axis=1)          # fix quantile crossing
 
 
-# --------------------------------------------------------------------------- #
 # LightGBM backend (CPU)
-# --------------------------------------------------------------------------- #
 def _train_lightgbm(x_tr, y_tr, x_va, y_va, cat_cols, quantiles,
                     n_estimators, verbose) -> tuple[dict, dict]:
     # Bin the data ONCE and reuse for all nine fits: LightGBM's Dataset is just
@@ -94,9 +92,7 @@ def _train_lightgbm(x_tr, y_tr, x_va, y_va, cat_cols, quantiles,
     return models, iters
 
 
-# --------------------------------------------------------------------------- #
 # XGBoost backend (GPU, multi-quantile in one fit)
-# --------------------------------------------------------------------------- #
 def build_cat_dtypes(feats: pd.DataFrame,
                      cat_cols: list[str]) -> dict[str, pd.CategoricalDtype]:
     """Fix the category set for each categorical column, once, from all rows.
@@ -175,9 +171,7 @@ def _train_xgboost(x_tr, y_tr, x_va, y_va, cat_dtypes, quantiles,
     return booster, iters
 
 
-# --------------------------------------------------------------------------- #
 # Public API
-# --------------------------------------------------------------------------- #
 def train_quantile_models(feats: pd.DataFrame, last_train_day: int,
                           train_start_day: int, n_estimators: int = 800,
                           quantiles: tuple[float, ...] = QUANTILES,

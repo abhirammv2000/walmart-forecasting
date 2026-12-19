@@ -44,9 +44,7 @@ EXPERIMENTS_CSV = config.OUTPUT_DIR / "experiments.csv"
 EXPERIMENTS_MD = config.ROOT / "docs" / "experiments.md"
 
 
-# --------------------------------------------------------------------------- #
 # Scoring
-# --------------------------------------------------------------------------- #
 def _truth_frames(eval_wide: pd.DataFrame, last_train_day: int):
     """Return (train_wide, valid_truth_28cols) for a fold from the actuals."""
     valid_days = range(last_train_day + 1, last_train_day + 1 + config.HORIZON)
@@ -71,9 +69,7 @@ def _assemble_pred_wide(predict_rows: pd.DataFrame, preds: np.ndarray,
     return wide
 
 
-# --------------------------------------------------------------------------- #
 # Train + score one fold
-# --------------------------------------------------------------------------- #
 def run_fold(feats: pd.DataFrame, last_train_day: int, train_start_day: int,
              params: dict, n_estimators: int, eval_wide: pd.DataFrame,
              decode: pd.DataFrame, calendar: pd.DataFrame, prices: pd.DataFrame,
@@ -114,9 +110,7 @@ def run_fold(feats: pd.DataFrame, last_train_day: int, train_start_day: int,
     return wrmsse, levels, int(model.best_iteration)
 
 
-# --------------------------------------------------------------------------- #
 # Experiment runner + logging
-# --------------------------------------------------------------------------- #
 def run_experiment(name: str, desc: str, params: dict, train_start_day: int,
                    n_estimators: int, feats: pd.DataFrame,
                    run_final: bool = False) -> dict:

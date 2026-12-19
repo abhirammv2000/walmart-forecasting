@@ -1,10 +1,10 @@
 # 09 - Intermittent Demand: Croston, SBA, TSB (and when they win)
 
-Croston and TSB are a standard retail-forecasting screen. The question this page
-answers is when those classical methods are the right tool, and why a
-feature-based gradient booster beats them here.
+Croston and TSB are the classical methods for intermittent retail demand. This
+page looks at when they are the right tool, and why a feature-based gradient
+booster beats them here.
 
-## Why this matters on M5
+## How much of M5 is intermittent
 
 Most retail SKUs don't sell every day. Classifying all 30,490 series by the
 **Syntetos-Boylan-Croston** scheme (average demand interval `ADI` vs. squared CV

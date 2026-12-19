@@ -17,9 +17,7 @@ def _stages(*names):
     return [pl.Stage(n, argv=[f"src.{n}"]) for n in names]
 
 
-# --------------------------------------------------------------------------- #
 # Ordering and success
-# --------------------------------------------------------------------------- #
 def test_stages_run_in_order(tmp_path):
     seen = []
 
@@ -44,9 +42,7 @@ def test_dry_run_executes_nothing(tmp_path):
     assert all(s.status == "skipped" for s in m.stages)
 
 
-# --------------------------------------------------------------------------- #
 # Failure semantics
-# --------------------------------------------------------------------------- #
 def test_failure_stops_the_pipeline(tmp_path):
     seen = []
 
@@ -66,9 +62,7 @@ def test_failure_stops_the_pipeline(tmp_path):
     assert failed.returncode == 2
 
 
-# --------------------------------------------------------------------------- #
 # Manifest
-# --------------------------------------------------------------------------- #
 def test_manifest_is_written_and_wellformed(tmp_path):
     m = pl.run_pipeline(_stages("a", "b"), mode="evaluation", dry_run=False,
                         runner=lambda s: 0, runs_dir=tmp_path)
@@ -80,9 +74,7 @@ def test_manifest_is_written_and_wellformed(tmp_path):
     assert [s["name"] for s in doc["stages"]] == ["a", "b"]
 
 
-# --------------------------------------------------------------------------- #
 # Stage selection
-# --------------------------------------------------------------------------- #
 def test_select_subset_preserves_canonical_order():
     stages = _stages("validate", "baseline", "inventory")
     got = pl.select_stages(stages, only=["inventory", "validate"], start_from=None)

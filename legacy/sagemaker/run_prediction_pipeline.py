@@ -6,7 +6,7 @@ from sagemaker.model import Model
 from sagemaker.transformer import Transformer
 import boto3
 
-# --- 1. CONFIGURE YOUR PIPELINE ---
+# CONFIGURE YOUR PIPELINE
 
 # (REQUIRED) FILL THESE IN WITH YOUR VALUES
 ROLE_ARN = 'arn:aws:iam::314146333022:role/SageMakerExecutionRole'
@@ -30,12 +30,12 @@ s3_prediction_output_path = f's3://{S3_BUCKET_NAME}/predictions'
 processing_instance_type = 'ml.m5.2xlarge'
 transform_instance_type = 'ml.m5.2xlarge'
 
-# --- 2. SETUP THE SAGEMAKER SESSION ---
+# SETUP THE SAGEMAKER SESSION
 
 boto_session = boto3.Session(region_name=AWS_REGION)
 sagemaker_session = sagemaker.Session(boto_session=boto_session)
 
-# --- 3. STEP 1: FEATURE ENGINEERING ---
+# STEP 1: FEATURE ENGINEERING
 
 print("--- Starting Step 1: Feature Engineering ---")
 
@@ -57,7 +57,7 @@ script_processor.run(
 
 print(f"Feature engineering complete. Features saved to {s3_feature_output_path}")
 
-# --- 4. STEP 2: BATCH PREDICTION ---
+# STEP 2: BATCH PREDICTION
 
 print("\n--- Starting Step 2: Batch Prediction ---")
 
@@ -84,6 +84,6 @@ transformer.transform(
 
 transformer.wait()
 
-# --- THIS IS THE FIX ---
+# THIS IS THE FIX
 print(f"Batch prediction complete. Forecasts saved to {s3_prediction_output_path}")
 print("\n--- PIPELINE FINISHED SUCCESSFULLY! ---")

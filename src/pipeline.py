@@ -42,9 +42,7 @@ from . import config
 log = logging.getLogger("pipeline")
 
 
-# --------------------------------------------------------------------------- #
 # Stage model
-# --------------------------------------------------------------------------- #
 @dataclass(frozen=True)
 class Stage:
     """One pipeline step, executed as ``python -m <module> <args...>``.
@@ -86,9 +84,7 @@ def default_stages(mode: str, train_start_day: int, quantiles_glob: str,
     ]
 
 
-# --------------------------------------------------------------------------- #
 # Runner
-# --------------------------------------------------------------------------- #
 @dataclass
 class StageResult:
     name: str
@@ -201,9 +197,7 @@ def run_pipeline(stages: list[Stage], mode: str, dry_run: bool,
     return manifest
 
 
-# --------------------------------------------------------------------------- #
 # CLI
-# --------------------------------------------------------------------------- #
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run the forecasting batch pipeline.")
     ap.add_argument("--mode", choices=["validation", "evaluation"],
