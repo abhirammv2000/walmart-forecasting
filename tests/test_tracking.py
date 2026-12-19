@@ -28,9 +28,7 @@ def local_store(tmp_path, monkeypatch):
     return tmp_path
 
 
-# --------------------------------------------------------------------------- #
 # Enable / disable behaviour
-# --------------------------------------------------------------------------- #
 def test_disabled_is_a_noop(monkeypatch):
     monkeypatch.setenv("MLFLOW_DISABLED", "1")
     assert tracking.is_enabled() is False
@@ -41,9 +39,7 @@ def test_disabled_is_a_noop(monkeypatch):
     assert tracking.log_and_register_lightgbm(object()) is None
 
 
-# --------------------------------------------------------------------------- #
 # Params + metrics
-# --------------------------------------------------------------------------- #
 def test_params_and_metrics_are_logged(local_store):
     exp = "test-exp-metrics"
     with tracking.start_run("run-a", params={"train_start_day": 300},
@@ -60,9 +56,7 @@ def test_params_and_metrics_are_logged(local_store):
     assert r.data.metrics["wrmsse_cv1"] == pytest.approx(0.70)
 
 
-# --------------------------------------------------------------------------- #
 # Model registry + alias
-# --------------------------------------------------------------------------- #
 def test_register_model_and_promote_alias(local_store):
     import lightgbm as lgb
 

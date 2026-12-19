@@ -121,9 +121,7 @@ def build_features(long_df: pd.DataFrame,
     item_mean_price = df.groupby(["store_id", "item_id"])["sell_price"].transform("mean")
     df["price_momentum"] = (df["sell_price"] / item_mean_price).astype(np.float32)
 
-    # ------------------------------------------------------------------ #
     # Optional feature groups (Milestone B). See docs/05-features.md.
-    # ------------------------------------------------------------------ #
     if "roll_ext" in groups:
         # Longer trend/volatility windows and the recent range, all built on the
         # 28-day lag so they remain non-recursive (like the base rolling stats).

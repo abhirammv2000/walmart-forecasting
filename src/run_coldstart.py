@@ -58,7 +58,7 @@ def main() -> None:
     analog_price = np.where(np.isnan(analog_price), item_price, analog_price)
     pfactor = coldstart.price_factor(item_price, analog_price)
 
-    # --- forecasts ------------------------------------------------------------
+    # forecasts
     fc_analog = coldstart.analog_forecast(profiles, group, horizon_wd)
     fc_analog_price = coldstart.analog_forecast(profiles, group, horizon_wd, scale=pfactor)
     # Naive baseline available to a new item: the global weekday profile.
@@ -71,7 +71,7 @@ def main() -> None:
     base_id = sales["id"].str.rsplit("_", n=1).str[0]
     fc_lgbm = pf.loc[base_id, VALID_COLS].to_numpy(dtype=np.float64)
 
-    # --- score (MASE) ---------------------------------------------------------
+    # score (MASE)
     scale = np.array([np.mean(np.abs(np.diff(train_mat[i]))) for i in range(n)])
     scale[scale == 0] = np.nan
 

@@ -17,9 +17,7 @@ VALID_COLS = [f"d_{d}" for d in range(1914, 1942)]
 GCOLS = ["item_id", "dept_id", "cat_id", "store_id", "state_id"]
 
 
-# --------------------------------------------------------------------------- #
 # Pure-function tests (fast, no data)
-# --------------------------------------------------------------------------- #
 def test_pinball_is_zero_for_perfect_forecast():
     y = np.array([0.0, 3.0, 10.0])
     for u in QUANTILES:
@@ -52,9 +50,7 @@ def test_pinball_low_quantile_punishes_over_forecasting():
     assert over > under
 
 
-# --------------------------------------------------------------------------- #
 # Full evaluator (uses real data)
-# --------------------------------------------------------------------------- #
 @pytest.fixture(scope="module")
 def evaluator_and_truth():
     if not config.SALES_EVALUATION_CSV.exists():

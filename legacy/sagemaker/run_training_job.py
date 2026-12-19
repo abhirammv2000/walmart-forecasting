@@ -4,14 +4,14 @@ import sagemaker
 from sagemaker.estimator import Estimator
 import boto3
 
-# --- 1. CONFIGURE YOUR JOB ---
+# CONFIGURE YOUR JOB
 
 # (REQUIRED) FILL THESE IN WITH YOUR VALUES
 ROLE_ARN = 'arn:aws:iam::314146333022:role/SageMakerExecutionRole'
 S3_BUCKET_NAME = 'm5-walmart-forecast-data'
 ECR_IMAGE_URI = '314146333022.dkr.ecr.us-east-2.amazonaws.com/m5-forecasting-image:latest'
 
-# --- KEY FIX: Specify the AWS region to match your ECR repository ---
+# KEY FIX: Specify the AWS region to match your ECR repository
 AWS_REGION = 'us-east-2'
 
 # Give your training job a descriptive name
@@ -25,7 +25,7 @@ s3_output_path = f's3://{S3_BUCKET_NAME}/models/'
 instance_type = 'ml.m5.4xlarge'
 instance_count = 1
 
-# --- 2. CREATE A SAGEMAKER SESSION IN THE CORRECT REGION ---
+# CREATE A SAGEMAKER SESSION IN THE CORRECT REGION
 
 # Create a boto3 session to specify the region
 boto_session = boto3.Session(region_name=AWS_REGION)
@@ -34,7 +34,7 @@ boto_session = boto3.Session(region_name=AWS_REGION)
 sagemaker_session = sagemaker.Session(boto_session=boto_session)
 
 
-# --- 3. CREATE THE SAGEMAKER ESTIMATOR ---
+# CREATE THE SAGEMAKER ESTIMATOR
 
 estimator = Estimator(
     image_uri=ECR_IMAGE_URI,
@@ -47,7 +47,7 @@ estimator = Estimator(
     max_run=3600 * 18, # 6 hours
 )
 
-# --- 4. LAUNCH THE JOB ---
+# LAUNCH THE JOB
 
 print(f"Starting SageMaker Training Job '{job_name}' in region '{AWS_REGION}'...")
 print(f"  - Instance Type: {instance_type}")

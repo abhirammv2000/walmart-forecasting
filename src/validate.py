@@ -43,9 +43,7 @@ def _day_columns(df: pd.DataFrame) -> list[int]:
     return sorted(days)
 
 
-# --------------------------------------------------------------------------- #
 # Raw competition frames
-# --------------------------------------------------------------------------- #
 def validate_sales_wide(sales: pd.DataFrame, expect_last_day: int | None = None) -> None:
     """Validate the wide sales table (one row per series, one column per day).
 
@@ -141,9 +139,7 @@ def validate_prices(prices: pd.DataFrame) -> None:
     )
 
 
-# --------------------------------------------------------------------------- #
 # Derived training slice (the empty-fold guard)
-# --------------------------------------------------------------------------- #
 def validate_train_slice(
     n_train_rows: int,
     n_valid_rows: int,

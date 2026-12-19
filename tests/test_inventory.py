@@ -14,9 +14,7 @@ import pytest
 from src import inventory as inv
 
 
-# --------------------------------------------------------------------------- #
 # Critical ratio
-# --------------------------------------------------------------------------- #
 def test_critical_ratio_symmetric_costs_is_median():
     """Cu == Co is the only case where ordering the median is optimal."""
     assert inv.critical_ratio(0.2, 0.2) == pytest.approx(0.5)
@@ -28,9 +26,7 @@ def test_critical_ratio_rises_when_stockouts_hurt_more():
     assert inv.critical_ratio(0.03, 0.30) < 0.1
 
 
-# --------------------------------------------------------------------------- #
 # Order-up-to levels from discrete quantiles
-# --------------------------------------------------------------------------- #
 @pytest.fixture
 def cube():
     """(2 series, 3 days, 5 quantiles) with a known, ascending distribution."""
@@ -68,9 +64,7 @@ def test_order_up_to_clips_to_forecast_range(cube):
     assert np.allclose(inv.order_up_to_levels(c, q, 0.001), 1.0)
 
 
-# --------------------------------------------------------------------------- #
 # Simulation mechanics
-# --------------------------------------------------------------------------- #
 def test_perfect_foresight_has_no_lost_sales_and_no_leftovers():
     demand = np.array([[3.0, 5.0, 0.0, 2.0]])
     price = np.ones_like(demand)
@@ -123,9 +117,7 @@ def test_fill_rate_increases_with_service_level():
     assert hi["fill_rate"] > lo["fill_rate"]
 
 
-# --------------------------------------------------------------------------- #
 # The headline economic claim
-# --------------------------------------------------------------------------- #
 def test_newsvendor_quantile_beats_ordering_the_mean():
     """With asymmetric costs, the CR-quantile policy must cost less than the mean.
 
@@ -168,9 +160,7 @@ def _poisson_ppf(q: float, lam: float) -> float:
     return float(k)
 
 
-# --------------------------------------------------------------------------- #
 # Lead time and the protection interval
-# --------------------------------------------------------------------------- #
 def test_lead_time_zero_matches_immediate_replenishment(cube):
     """lead_time=0 must reproduce the original instant-replenishment behaviour."""
     c, q = cube

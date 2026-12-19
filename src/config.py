@@ -36,7 +36,7 @@ def _env_float(name: str, default: float) -> float:
     return float(val) if val else default
 
 
-# --- Paths -----------------------------------------------------------------
+# Paths
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = _env_path("WALMART_DATA_DIR", ROOT / "data")
 OUTPUT_DIR = _env_path("WALMART_OUTPUT_DIR", ROOT / "outputs")
@@ -47,7 +47,7 @@ PREDICTION_DIR = OUTPUT_DIR / "predictions"
 for _d in (MODEL_DIR, SUBMISSION_DIR, PREDICTION_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
-# --- Run parameters (env-overridable) --------------------------------------
+# Run parameters (env-overridable)
 # First training day. Lower keeps more history (better score, more RAM). The
 # documented baseline uses 1300.
 TRAIN_START_DAY = _env_int("WALMART_TRAIN_START_DAY", 1300)
@@ -64,7 +64,7 @@ CALENDAR_CSV = DATA_DIR / "calendar.csv"
 PRICES_CSV = DATA_DIR / "sell_prices.csv"
 SAMPLE_SUBMISSION_CSV = DATA_DIR / "sample_submission.csv"
 
-# --- Competition constants -------------------------------------------------
+# Competition constants
 # Identifier columns present in the wide sales files.
 ID_COLS = ["id", "item_id", "dept_id", "cat_id", "store_id", "state_id"]
 

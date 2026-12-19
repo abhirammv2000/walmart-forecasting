@@ -42,9 +42,7 @@ ATHENA_DB = "walmart_forecasting"
 OUT = config.OUTPUT_DIR
 
 
-# --------------------------------------------------------------------------- #
 # Data access: local artifacts or Athena
-# --------------------------------------------------------------------------- #
 def _load_csv(name: str) -> pd.DataFrame | None:
     path = OUT / name
     return pd.read_csv(path) if path.exists() else None
@@ -114,9 +112,7 @@ def load_tables(source: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------------- #
 # Charts
-# --------------------------------------------------------------------------- #
 def _base(chart: alt.Chart) -> alt.Chart:
     return chart.configure_view(strokeOpacity=0).configure_axis(
         grid=True, gridColor=GRID, domainColor=MUTED, tickColor=MUTED,
@@ -171,9 +167,7 @@ def curve_chart(curve: pd.DataFrame) -> alt.Chart:
     return _base((lines + rule).properties(height=320))
 
 
-# --------------------------------------------------------------------------- #
 # App
-# --------------------------------------------------------------------------- #
 def main() -> None:
     st.set_page_config(page_title="M5 Demand & Inventory", layout="wide")
     st.title("Demand Forecasting & Inventory Decisions")

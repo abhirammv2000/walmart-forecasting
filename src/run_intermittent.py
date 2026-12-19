@@ -1,9 +1,8 @@
 """Benchmark classical intermittent methods against the ML model on M5.
 
-Produces the honest, nuanced answer to "do you know Croston/TSB, and do you know
-when they win?": we score Croston / SBA / TSB and a seasonal-naive benchmark on
-the held-out window, compare to the LightGBM point forecast, and break the result
-down by Syntetos-Boylan demand class.
+Scores Croston, SBA, TSB and a seasonal-naive benchmark on the held-out window,
+compares them with the LightGBM point forecast, and breaks the result down by
+Syntetos-Boylan demand class, to show where the classical methods still win.
 
 Run::
 
@@ -39,7 +38,7 @@ def main() -> None:
     train_mat = ew[train_cols].to_numpy(dtype=np.float64)
     print(f"Loaded {ew.shape[0]:,} series x {len(train_cols)} train days.")
 
-    # --- forecasts ------------------------------------------------------------
+    # forecasts
     print("Fitting classical methods per series...")
     methods = {
         "croston": lambda y: intermittent.croston(y, alpha=0.1),
@@ -57,7 +56,7 @@ def main() -> None:
     base = ew["id"].str.rsplit("_", n=1).str[0]
     preds["lightgbm"] = pf.loc[base, VALID_COLS].to_numpy(dtype=np.float64)
 
-    # --- score with WRMSSE ----------------------------------------------------
+    # score with WRMSSE
     print("Scoring WRMSSE...")
     evaluator = WRMSSEEvaluator(ew[config.ID_COLS + train_cols],
                                 ew[config.ID_COLS + VALID_COLS][VALID_COLS],
@@ -68,7 +67,7 @@ def main() -> None:
         frame[VALID_COLS] = mat
         overall[name] = evaluator.score(frame)
 
-    # --- demand-class breakdown (bottom-level RMSSE, weighted) ----------------
+    # demand-class breakdown (bottom-level RMSSE, weighted)
     classes = np.array([intermittent.classify(train_mat[i])
                         for i in range(train_mat.shape[0])])
     truth = ew[VALID_COLS].to_numpy(dtype=np.float64)
